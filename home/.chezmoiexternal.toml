@@ -63,7 +63,7 @@
 {{- end }}
 {{- if eq .chezmoi.os "windows" }}
 # renovate: datasource=github-releases depName=zellij-org/zellij
-{{- $zellijVersion   := "0.46.0" }}
+{{- $zellijVersion   := "0.46.1" }}
 # renovate: datasource=github-releases depName=astral-sh/uv
 {{- $uvVersion       := "0.13.9" }}
 # renovate: datasource=github-releases depName=jqlang/jq extractVersion=^jq-(?<version>.+)$
