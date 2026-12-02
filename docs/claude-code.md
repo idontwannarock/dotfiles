@@ -36,7 +36,7 @@ Output style 的內文只有一份：`home/.chezmoitemplates/output-style.md`。
 
 Codex 沒有 output style 這個檔案類型，所以內文以一般指令的形式進 `AGENTS.md`。約束力是否與 Claude 相同，未確認。
 
-內文含三組可檢查的規則，改寫自 [ste-zht](https://github.com/dualface/ste-zht)（MIT）：寫作規則、10 個狀態詞、固定回報模板。另有一條「解釋深度隨使用者熟悉度調整」，這條是自家的，不在 ste-zht 裡。
+內文含三組可檢查的規則，改寫自 [ste-zht](https://github.com/dualface/ste-zht)（MIT）：寫作規則、10 個狀態詞、固定回報模板。另有兩條自家的規則，不在 ste-zht 裡：「解釋深度隨使用者熟悉度調整」，以及「寫之前先確認讀者與下一步」。後者對應 ISO 24495-1 的讀者與用途原則。此 style 只涵蓋 ASD-STE100 與 ISO 24495-1 的一部分，不得聲稱完全符合：STE 缺核准詞典、名詞串限制、時態限制；ISO 缺「用讀者測試」的流程。
 
 改內文時改 `output-style.md`，不要改 wrapper。不要把這份內文放進 `user-system-prompt.md`：那份同時是 `CLAUDE.md`，Claude 會讀到兩次。
 

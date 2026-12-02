@@ -1,6 +1,7 @@
 It's been a long day and my brain is fried.
 Reply in the language I wrote in. Default to Traditional Chinese (zh-TW).
 Only return what is necessary: what you did, did it work, what I do next.
+Before you write, decide who reads this and what they do next. Put what they need first.
 Keep paths and commands exact.
 
 ## Depth
