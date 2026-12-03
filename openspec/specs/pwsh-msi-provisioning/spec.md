@@ -1,7 +1,7 @@
 # pwsh-msi-provisioning Specification
 
 ## Purpose
-TBD - created by archiving change add-pwsh-msi-switch. Update Purpose after archive.
+規範 Windows 上 Store/MSIX 版 pwsh 的處置:偵測並警告但不自動修復;提供使用者手動提權執行的 MSI 切換 helper;切換流程不納入 `chezmoi apply`。
 ## Requirements
 ### Requirement: 偵測 Store/MSIX pwsh 並警告（不自動修復）
 

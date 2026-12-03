@@ -1,7 +1,7 @@
 # local-files-store Specification
 
 ## Purpose
-TBD - created by archiving change 2026-06-11-add-local-files-store. Update Purpose after archive.
+規範 gitignored 本地檔(如 `.env`)的全域備份 store:store 佈局、`localfiles restore` 只補缺檔、`backup` 由使用者顯式推回、全域 post-checkout dispatcher,以及一次性且 idempotent 的安裝。
 ## Requirements
 ### Requirement: 全域 local-files store 佈局
 

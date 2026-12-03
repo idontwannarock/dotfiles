@@ -19,6 +19,9 @@ on:
       # workspaces.test.sh renders this script with the log.sh fragment.
       - 'home/run_after_workspaces.sh.tmpl'
       - 'home/.chezmoitemplates/scripts/log.sh'
+      # skill-name-map-axis.test.sh and codex-plugin-installer.test.sh read these two.
+      - 'home/.chezmoitemplates/user-system-prompt.md'
+      - 'home/.chezmoitemplates/scripts/load-nvm'
       # The shared skill bodies and the cross-tool reference tree are subjects
       # too: path-format-flag-order.test.sh reads them rather than any script
       # under bin/. A guard that does not run when the files it guards change is

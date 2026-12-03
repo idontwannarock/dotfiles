@@ -902,6 +902,7 @@ agent 與 skill 的 `description` 會**預載入每個 session** 的 system prom
 ### reviewer agent
 
 `~/.claude/agents/reviewer.md` 是唯一留下的 agent，`tools: Read, Grep, Glob`。
+維護這個目錄的規則與歷史見 [claude-agents.md](claude-agents.md)。
 
 這一行是唯讀性的**唯一**強制點。省略 `tools` 等於繼承全部工具，包含 `Write` 與
 `Edit`——舊的七個 agent 全都是這樣，所以指令裡那句 "Do not modify code" 從來只是

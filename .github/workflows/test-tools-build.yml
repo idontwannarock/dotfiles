@@ -88,6 +88,13 @@ jobs:
           go build -o /dev/null .
           go vet ./...
 
+      # Tests run only on the native target: the other matrix entries cross-compile,
+      # and a darwin or windows test binary cannot execute on this linux runner.
+      - name: Test
+        if: matrix.goos == 'linux'
+        working-directory: tools/statusline
+        run: go test ./...
+
   rust:
     name: passgen
     needs: changes
