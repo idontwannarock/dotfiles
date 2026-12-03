@@ -54,10 +54,10 @@ jobs:
     runs-on: ubuntu-latest
 
     # Same four combinations release-statusline.yml publishes. Cross-compiling all
-    # of them on one runner is what makes this check worth having: statusline.go
-    # splits by build tag, so GOOS=linux compiles [count_unix.go statusline.go] and
-    # never sees count_windows.go. A single-platform check would miss every error
-    # in that file and let it explode after merge.
+    # of them on one runner is what makes this check worth having: Go compiles a
+    # file only for the GOOS its name or build tag selects (e.g. foo_windows.go), so
+    # a single-platform check never sees such a file and its errors surface only
+    # after merge. statusline has no platform-specific file today.
     strategy:
       fail-fast: false
       matrix:

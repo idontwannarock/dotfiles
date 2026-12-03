@@ -63,7 +63,7 @@ interpreters:
 | `log_step "<msg>"` | `Log-Step "<msg>"` | `    <msg>` | Work actually being done | shown |
 | `log_skip "<msg>"` | `Log-Skip "<msg>"` | `    <msg> (skipped)` | An idempotent guard hit | hidden |
 | `log_warn "<msg>"` | `Log-Warn "<msg>"` | `    !! <msg>` | Non-fatal problem | shown |
-| `log_end` | `Log-End` | `=== END <title> (ok\|FAILED rc=N) ===` | Closing banner, with the block total | shown |
+| `log_end` | `Log-End` | `=== END <title> (ok, <elapsed>s\|FAILED rc=N, <elapsed>s) ===` | Closing banner, with the block total | shown |
 
 Rules:
 

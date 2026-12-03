@@ -5,9 +5,9 @@
 ## Requirements
 ### Requirement: Go 安裝不經由 Scoop
 
-系統 SHALL 在 Windows 透過 `.chezmoiexternal.toml` 的 archive 型別，從 go.dev 下載 `go<ver>.windows-amd64.zip` 並落地 `~/.local/opt/go`，將 `~/.local/opt/go/bin` 加入 PATH。系統 MUST NOT 再經由 Scoop 安裝 go。
+系統 SHALL 在 Windows 由 `run_install-00-opt-archives.ps1.tmpl` 以 `$goVersion` 指定的版本，從 go.dev 下載 `go<version>.windows-amd64.zip` 並落地 `~/.local/opt/go`，將 `~/.local/opt/go/bin` 加入 PATH。系統 MUST NOT 再經由 Scoop 安裝 go。
 
-#### Scenario: Go 由 external archive 提供
+#### Scenario: Go 由 opt-archives 腳本提供
 - **WHEN** chezmoi apply 完成
 - **THEN** `~/.local/opt/go/bin/go.exe` 存在且為真實檔（非 reparse point），`go version` 回報 ≥ `goMinVersion`
 
