@@ -2,9 +2,7 @@
 
 ## Purpose
 規範 `home/` 下所有 chezmoi template 的 render 契約：由 GitHub Actions 在三個 OS 上、於**未經改動的 checkout** 上以 `chezmoi apply --dry-run` 建出完整 target state，template 錯誤即讓 workflow 變紅。此檢查的存在理由是「沒有任何東西在 render 期以外解析 template」——壞掉的 template 會通過所有既有測試、正常合進 main，直到某台機器 `chezmoi apply` 才失敗。
-
 ## Requirements
-
 ### Requirement: 所有 template 在 PR 階段被 render
 `home/` 下的每一個 template SHALL 在針對 `main` 的 pull request 上被 render，render 失敗 SHALL 使 workflow 失敗。
 
@@ -47,7 +45,7 @@ Workflow SHALL 在完整的 checkout 上執行 dry run，SHALL NOT 為了加速�
 
 `--exclude=externals` 只跳過「套用」archive，**不會**阻止 chezmoi 在建 target state 時抓取它們，`--refresh-externals=never` 同樣無效——那些 entry 供應目錄內容。因此本 workflow 每個 OS 會下載約 35 MB、耗時數秒。此成本為刻意接受。
 
-理由來自一次實測失敗：初版刪除 `home/.chezmoiexternal.toml` 以換取 0.2 秒且零網路，Windows 在第一次 CI 就紅——`run_onchange_before_clear-readonly-externals.ps1.tmpl` 以 `include` 讀該檔案，並斷言其中有五個 `$jdkNNVersion` pin。刪掉被別的 template 讀取的檔案，render 出來的是一個不存在的樹；那個版本會是又快又綠，但驗的是錯的佈局。
+理由來自一次實測失敗：初版刪除 `home/.chezmoiexternal.toml` 以換取 0.2 秒且零網路，Windows 在第一次 CI 就紅——當時的 `run_onchange_before_clear-readonly-externals.ps1.tmpl`（後已於 ff5625c 退役）以 `include` 讀該檔案，並斷言其中有五個 `$jdkNNVersion` pin。刪掉被別的 template 讀取的檔案，render 出來的是一個不存在的樹；那個版本會是又快又綠，但驗的是錯的佈局。
 
 保留檔案同時使「單獨 render externals」的步驟成為多餘：在 `--exclude=externals` 之下它仍是 target state 的一部分，其 `{{ }}` 錯誤仍會讓本 job 失敗。
 
@@ -69,3 +67,4 @@ Workflow SHALL 在 gate 失敗時額外跑一次逐檔 render，列出每一個�
 #### Scenario: 一個 PR 壞了兩個 template
 - **WHEN** 兩個不同的 shared body 各有一處錯誤
 - **THEN** gate 只報第一個；診斷步驟列出全部受影響的 target，各自標示 source template 與行號
+

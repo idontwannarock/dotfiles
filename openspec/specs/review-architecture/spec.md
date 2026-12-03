@@ -1,7 +1,7 @@
 # review-architecture Specification
 
 ## Purpose
-定義 `code:review-architecture` 整庫架構體檢能力的行為契約:跨工具部署形狀、兩階段掃描紀律、判準來源分層與降級可見性、pickup 相容的產出格式,以及「只診斷不動刀」的邊界。補足既有品質關卡(`review-*`、`verify-done`)皆以 diff 為輸入所造成的盲區。
+定義 `code:review-architecture` 整庫架構體檢能力的行為契約:跨工具部署形狀、兩階段掃描紀律、判準來源分層與降級可見性、pickup 相容的產出格式,以及「只診斷不動刀」的邊界。補足既有品質關卡(`review-*`)皆以 diff 為輸入所造成的盲區。
 
 ## Requirements
 

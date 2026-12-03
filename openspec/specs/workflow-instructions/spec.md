@@ -15,11 +15,11 @@
 - **THEN** Claude SHALL 跳過詢問，直接進行
 
 ### Requirement: OpenSpec 流程必須使用 worktree
-OpenSpec 流程需要隔離時 SHALL 使用自家 `worktree` skill 建立獨立工作區;無其他 active workflow 時得直接在主 repo 開 branch。
+OpenSpec 流程需要隔離時 SHALL 依 `~/.agent/reference/dev-workflow-isolation.md` 建立獨立工作區,建立規則見 `~/.agent/reference/git-worktree-hazards.md`;無其他 active workflow 時得直接在主 repo 開 branch。`worktree` skill 已刪除。
 
 #### Scenario: 開始 OpenSpec 流程
 - **WHEN** 使用者確認要使用 OpenSpec 流程且存在其他 active/paused workflow
-- **THEN** Claude SHALL 先 fetch 並 rebase main,再用 `worktree` skill 建立工作區,然後才開始後續步驟
+- **THEN** Claude SHALL 先 fetch 並 rebase main,再依 `dev-workflow-isolation` reference 從主 checkout 以最新 `main` 為明確起點建立 worktree,並先把 session 移入該 worktree,然後才開始後續步驟
 
 ### Requirement: 小型核心流程
 小型流程 SHALL 跳過 grill，由 openspec 直接處理設計。在 sync-specs/archive 階段,若 `design.md` 有標記的長青候選,SHALL 逐條對照實際 shipped 內容,將符合晉升閘門者晉升進 `context/`。在 `finish-branch` 之前 SHALL 套用團隊文件記錄步驟的判準。
@@ -37,7 +37,7 @@ OpenSpec 流程需要隔離時 SHALL 使用自家 `worktree` skill 建立獨立�
 
 #### Scenario: 大型流程步驟
 - **WHEN** 選擇大型流程
-- **THEN** 執行順序 SHALL 為:ensure-openspec → grill → openspec-new-change → openspec-continue-change → openspec-apply-change(可測 seam 套 tdd)→ verify-done → openspec-verify-change → openspec validate → openspec-sync-specs（此時晉升 design.md 的長青候選進 context/）→ openspec-archive-change → git:commit → code:review-comprehensive → code:review-cross-model → 如需修正走新一輪 → 如不需修正 → [團隊文件記錄步驟] → finish-branch → [清理 upstream 已消失的分支]
+- **THEN** 執行順序 SHALL 為:ensure-openspec → grill → openspec-new-change → openspec-continue-change → openspec-apply-change(可測 seam 套 tdd)→ verify(執行專案的驗證命令並讀輸出)→ openspec-verify-change → openspec validate → openspec-sync-specs（此時晉升 design.md 的長青候選進 context/）→ openspec-archive-change → git:commit → code:review-comprehensive → code:review-cross-model → 如需修正走新一輪 → 如不需修正 → [團隊文件記錄步驟] → finish-branch → [清理 upstream 已消失的分支]
 
 #### Scenario: 晉升長青候選
 - **WHEN** 大型流程進行 sync-specs/archive 且 `design.md` 含 evergreen 候選標記
@@ -146,8 +146,8 @@ OpenSpec 流程中的 Git 操作 SHALL 遵循定義的整合行為，包含同�
 ### Requirement: 團隊文件步驟的顯性退化
 當執行前提不滿足時，此步驟 SHALL 明說原因並停下該步驟，SHALL NOT 靜默消失，亦 SHALL NOT 停下整條流程。各端能力與目標支援度的陳述 SHALL 出現在它所限制的執行指令**之前**，SHALL NOT 置於其後。
 
-#### Scenario: 工具端無 Atlassian MCP
-- **WHEN** 當前工具端沒有可用的 Atlassian MCP（例如 Codex 端）
+#### Scenario: 工具端無 confluence-team-doc skill
+- **WHEN** 當前工具端沒有 `confluence-team-doc` skill（例如 Codex 端）
 - **THEN** 流程說明 SHALL 仍呈現此步驟的存在，並明說本端無對應能力、需於具備該能力的工具端執行
 - **AND** SHALL NOT 以條件式渲染讓此步驟在該端整段消失
 

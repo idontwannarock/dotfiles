@@ -10,7 +10,7 @@ TBD - created by archiving change 2026-06-11-add-local-files-store. Update Purpo
 為共用桶,並以需要時才建立的 `<branch>/` 桶承載 per-branch override。
 `<repo-id>` SHALL 推導為 `slug(dirname(realpath(git-common-dir)))`(把絕對路徑的
 `/` 換成 `-`,與 claude-memory-seed 的 `<id>` 同式),使同一 repo 的所有 branch 與
-worktree(含 bare+worktree 佈局)解析到同一桶,且不同路徑的 repo 不撞桶。
+worktree 解析到同一桶,且不同路徑的 repo 不撞桶。
 
 #### Scenario: 跨 worktree 解析到同一 repo-id
 
@@ -19,8 +19,8 @@ worktree(含 bare+worktree 佈局)解析到同一桶,且不同路徑的 repo 不
 
 #### Scenario: repo-id 為 canonical 路徑的 slug
 
-- **WHEN** cwd 為一般 repo(common-dir `<repo>/.git`)或 bare+worktree(`<container>/.bare`)
-- **THEN** `<repo-id>` 為主 checkout(`<repo>`)或容器(`<container>`)絕對路徑的 slug,而非個別 worktree 目錄名或 basename
+- **WHEN** cwd 為 repo 的主 checkout 或其 linked worktree(common-dir `<repo>/.git`)
+- **THEN** `<repo-id>` 為主 checkout(`<repo>`)絕對路徑的 slug,而非個別 worktree 目錄名或 basename
 
 ### Requirement: localfiles restore 只填補缺檔(in-folder 為 source)
 
@@ -94,22 +94,4 @@ git hooks 由 git-bash 執行。
 
 - **WHEN** 使用者既有 `core.hooksPath` 指向其他目錄
 - **THEN** 安裝腳本印警告並保留原值,不靜默覆蓋
-
-### Requirement: bare-worktree reference 整合 local-files
-
-`bare-worktree/setup.md` SHALL NOT 再指示設定 per-repo `core.hooksPath .githooks`
-(因 repo-local config 覆蓋 global、會繞過 dispatcher),改為依賴全域 dispatcher
-並交叉連結 `local-files/`。`bare-worktree/claude-state.md` 中「`.env` 無法自動
-補齊」一節 SHALL 更新為指向 local-files 補齊機制。
-
-#### Scenario: setup.md 不再設 per-repo hooksPath
-
-- **WHEN** 讀者依 `bare-worktree/setup.md` 建立 bare+worktree 佈局
-- **THEN** 步驟不含 `git --git-dir=.bare config core.hooksPath .githooks`
-- **AND** 文件說明 hook 由全域 dispatcher 統一提供,並連結 `local-files/`
-
-#### Scenario: claude-state.md 指向補齊機制
-
-- **WHEN** 讀者讀到 claude-state.md 關於新 worktree 缺 `.env` 的說明
-- **THEN** 該段交叉連結 `local-files/`,說明 restore 可自動補齊、缺的是「store 內也沒有」的情況
 

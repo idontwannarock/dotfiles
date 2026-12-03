@@ -48,26 +48,15 @@ macOS 上 starship SHALL 由 `run_once_install-01-runtimes.sh.tmpl` 以 Homebrew
 - **WHEN** 在 Windows 上的 `run_once_install-01-runtimes.ps1.tmpl` 執行
 - **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "starship"`
 
-### Requirement: Fastfetch 安裝腳本支援 macOS 與 Linux
-`run_once_install-fastfetch.sh.tmpl` SHALL 在 macOS（Homebrew）與 Ubuntu/Debian（PPA）上安裝 fastfetch，Windows 上跳過。
-
-#### Scenario: macOS 上安裝 fastfetch
-- **WHEN** chezmoi apply 在 macOS 執行，且 fastfetch 未安裝
-- **THEN** 使用 `brew install fastfetch` 安裝
-
-#### Scenario: Ubuntu 上安裝 fastfetch
-- **WHEN** chezmoi apply 在 Ubuntu（WSL）執行，且 fastfetch 未安裝
-- **THEN** 新增 PPA 並以 `apt install fastfetch` 安裝
-
 ### Requirement: Claude Code 安裝腳本支援全平台
-`run_once_install-claude-code.sh.tmpl`（Unix）與 `run_once_install-claude-code.ps1.tmpl`（Windows）SHALL 在對應平台安裝 Claude Code CLI，若已安裝則跳過。
+`run_install-02-claude-cli.sh.tmpl`（Unix）與 `run_install-02-claude-cli.ps1.tmpl`（Windows）SHALL 在對應平台以官方 native installer 安裝 Claude Code CLI，若 `~/.local/bin/claude` 已存在則跳過。
 
 #### Scenario: macOS/Linux 上安裝 Claude Code
-- **WHEN** chezmoi apply 在 macOS 或 Linux 執行，且 `claude` 指令不存在
+- **WHEN** chezmoi apply 在 macOS 或 Linux 執行，且 `~/.local/bin/claude` 不存在
 - **THEN** 使用官方安裝方式安裝 Claude Code
 
 #### Scenario: Windows 上安裝 Claude Code
-- **WHEN** chezmoi apply 在 Windows 執行，且 `claude` 指令不存在
+- **WHEN** chezmoi apply 在 Windows 執行，且 `~/.local/bin/claude.exe` 不存在
 - **THEN** 使用 PowerShell 安裝腳本安裝 Claude Code
 
 ### Requirement: Zellij 在 Windows 上由 chezmoi-external 安裝
