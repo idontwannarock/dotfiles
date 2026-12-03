@@ -5,11 +5,11 @@ Read this when editing `.ps1`/`.ps1.tmpl`, `Documents/`, `bashrc/windows`, `run_
 ## Install Scripts
 
 - File extension: `.ps1.tmpl`
-- **Tool source: `.chezmoiexternal.toml`, NOT Scoop.** Waves 1–12 moved every managed tool off Scoop onto GitHub Releases / official CDNs, landing in `~/.local/bin` (single binaries) or `~/.local/opt` (stateful app bundles). Adding a new tool means adding an external entry plus a `# renovate:` annotation — not a `scoop install`.
+- **Tool source: `.chezmoiexternal.toml`, NOT Scoop.** Every managed tool has moved off Scoop onto GitHub Releases / official CDNs, landing in `~/.local/bin` (single binaries) or `~/.local/opt` (stateful app bundles). Adding a new tool means adding an external entry plus a `# renovate:` annotation — not a `scoop install`.
 - `Install-ScoopPackage` and bare `scoop install` MUST NOT appear in any `run_*` script. Several install scripts are now deliberate no-ops (`install-cli-tools`, `install-containers`, `install-fonts` on Windows, and `install-01-runtimes` which is a pointer map); do not "restore" them.
 - The **GUI app** list is maintained in an external [gist](https://gist.github.com/idontwannarock/cef42b856b878e718a2e402eb8e5d7e1), not in this repo. Scoop's only residual role here is the interactive update helper `home/dot_local/bin/scoop-interactive-update.ps1`; do not add a scoop app list or `scoop import` back into the repo.
 
-## sh Interpreter (git-bash detection — Wave 13)
+## sh Interpreter (git-bash detection)
 
 Windows `sh` interpreter points to Git for Windows' `bin/bash.exe`, **detected** (not hardcoded to scoop) from an ordered candidate list of known install roots, first whose `bin/bash.exe` exists wins — non-scoop first, scoop last for back-compat:
 1. `~/.local/opt/git/bin/bash.exe` (PortableGit)
