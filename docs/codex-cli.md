@@ -29,7 +29,7 @@ npm 版只是一層 Node wrapper，裡面跑的是同一個 `codex.exe`。換成
 |------|----------|------|
 | Global config | `~/.codex/config.toml` | 預設 model/effort、profiles、project doc fallback、輕量指令 |
 | Project config | repo `.codex/config.toml` | 此 repo 的專案層級覆寫 |
-| Personal skill | `~/.codex/skills/codex-claude-parity/SKILL.md` | 將 Claude workflow 轉成 Codex 的 skill |
+| Personal skill | `~/.codex/skills/dev-workflow/SKILL.md` | 與 Claude 共用同一份 body 的開發流程 skill |
 | Project instructions | repo `AGENTS.md` | 專案層級記憶與工作規則 |
 
 ## 這套配置做了什麼
@@ -44,13 +44,7 @@ npm 版只是一層 Node wrapper，裡面跑的是同一個 `codex.exe`。換成
 
 ### 2. 對齊 Claude 的工作節奏
 
-`codex-claude-parity` skill 會引導 Codex 在非瑣碎任務時先做三件事：
-
-1. 決定要不要走結構化流程
-2. 判斷是小型還是大型任務
-3. 決定逐步確認還是自動推進
-
-這對應你現在 `~/.claude/CLAUDE.md` 裡的做法，但改用 Codex 的語彙與能力表達。
+`dev-workflow` skill 與 Claude 共用同一份 body。非瑣碎任務開始時，它先問一次流程選擇：Small、Large 或 Skip。Skip 表示不走 OpenSpec，直接用一般方式開發。
 
 Claude 端是 command 的能力（`/handoff`、`/pickup`、`/code:review-architecture`）在 Codex 一律包成 skill，部署到 `~/.codex/skills/<name>/`，與 Claude 共用 `.chezmoitemplates/skills/<name>.md` 的同一份 body —— 行為相同，只有 frontmatter 依各工具慣例不同。
 
@@ -59,7 +53,7 @@ Claude 端是 command 的能力（`/handoff`、`/pickup`、`/code:review-archite
 八支 `review-*` skill 同樣共用 body。它們的觀點放在 `~/.agent/reference/review-lenses/` —— tool-agnostic 的純檔案，兩端指向同一批路徑。這對 Codex 特別重要：改制前拿到的是一張列著 `subagent_type` 名字的表，那些 agent 只存在於 Claude 端，Codex 實際能讀到的只有表格裡那一行 focus 說明。派工方式是 body 裡少數的 reader-axis 分支之一：Claude 用 Agent tool 派 `reviewer`，Codex 用 `spawn_agent` 派，兩端都是一個 lens 一個 agent、同一輪平行送出。差別在唯讀性怎麼來：Claude 的 `reviewer` 由 `tools` 欄位鎖死，Codex 的 spawned agent 與呼叫者同工具，唯讀只能寫進指令裡。細節見 [claude-code.md](claude-code.md) 的 Code Review 章節。
 
 唯一的例外是 `herdr`：它從上游同步而非自家撰寫，也不走 chezmoi 的檔案管理——
-`run_onchange_install-herdr-skill.sh.tmpl` 依本機 herdr 版本抓對應 tag 的 SKILL.md，
+`run_onchange_install-herdr-skill.sh.tmpl` 以 `herdr --skill` 取得本機 herdr 版本對應的 SKILL.md，
 同一份內容同時寫進 Claude 與 Codex 的 skill 目錄。該腳本寫入前會驗 description 有加
 引號，因為 Codex 的 YAML frontmatter parser 比 Claude 嚴格；驗不過就保留舊檔並警告。
 細節見 [claude-code.md](claude-code.md) 的「外部 skill：herdr」。

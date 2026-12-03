@@ -2,7 +2,6 @@
 
 ## Purpose
 定義 `handoff` / `pickup` / `handoff-list` 三者組成的 session 交接生命週期契約:產物落點與 repo slug 規則、寫入端的必要段落、跨 repo 交接的指定方式與 header 形狀、resume 提示行的語言標記、完成後的封存機制,以及清單查詢的唯讀邊界。補足既有實作把契約只寫在讀取端所造成的靜默失敗——檔案寫得出來、找得到、讀起來完整,只有接手那一刻才發現無事可做。
-
 ## Requirements
 ### Requirement: 跨工具部署形狀
 
@@ -30,19 +29,14 @@ handoff 產物落點所用的 repo slug SHALL 由 `git rev-parse --path-format=a
 
 此規則與 `context/glossary.md` 記載的 auto-memory path-slug 規則一致,兩個系統對「同一個 repo」的定義 SHALL 對齊。
 
-#### Scenario: normal 佈局
+#### Scenario: 一般 repo
 
-- **WHEN** 在 normal 佈局的 repo(`git-common-dir` 為 `<repo>/.git`)執行 `handoff`
+- **WHEN** 在一般 repo(`git-common-dir` 為 `<repo>/.git`)執行 `handoff`
 - **THEN** slug SHALL 由 `<repo>` 導出,結果與舊規則相同,既有目錄 SHALL NOT 受影響
 
-#### Scenario: bare+worktree 佈局收斂到容器
+#### Scenario: linked worktree 之間互相可見
 
-- **WHEN** 在 bare+worktree 佈局的任一 worktree(`git-common-dir` 為 `<repo>/.bare`)執行 `handoff`
-- **THEN** slug SHALL 由 `<repo>` 容器導出,SHALL NOT 含 worktree 名稱
-
-#### Scenario: 跨 worktree 互相可見
-
-- **WHEN** 在 bare+worktree 佈局的 worktree A 寫出 handoff 後,於同一 repo 的 worktree B 開新 session 執行 `pickup`
+- **WHEN** 在 linked worktree A 寫出 handoff 後,於同一 repo 的 worktree B 開新 session 執行 `pickup`
 - **THEN** `pickup` SHALL 解析得到該 handoff
 
 #### Scenario: 旗標置後
@@ -162,7 +156,7 @@ handoff 產物落點所用的 repo slug SHALL 由 `git rev-parse --path-format=a
 
 #### Scenario: 其他檔案的舊路徑引用不受影響
 
-- **WHEN** repo 內其他檔案(如 `claude-memory-seed` 的遷移來源路徑、`bare-worktree/claude-state.md` 的 transcripts 說明)引用 `~/.claude/projects/`
+- **WHEN** repo 內其他檔案(如 `claude-memory-seed` 的遷移來源路徑)引用 `~/.claude/projects/`
 - **THEN** SHALL 保留不動 —— 該處指涉舊路徑正確且必要
 
 ### Requirement: resume 提示行帶 session 語言
@@ -382,3 +376,4 @@ handoff 產物落點所用的 repo slug SHALL 由 `git rev-parse --path-format=a
 
 - **WHEN** 計算檔案數的 `find` 遇到讀取錯誤
 - **THEN** SHALL 與主掃描適用同一規則:stderr 有內容即失敗,SHALL NOT 以 `2>/dev/null` 丟棄
+

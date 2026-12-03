@@ -20,10 +20,9 @@ name: Render templates
 # Three OSes because two things branch on the platform. `.chezmoiignore.tmpl`
 # excludes ~30 targets on Linux (the .cmd shims, the Windows-only helpers), so
 # their templates are never rendered there; and templates themselves branch --
-# run_onchange_before_clear-readonly-externals.ps1.tmpl opens with
-# `{{ if eq .chezmoi.os "windows" }}`, so its entire body, including an
-# `include` and a `fail` guard, is dead text on Linux. A single-OS run would
-# report green for templates it never entered.
+# run_install-00-opt-archives.ps1.tmpl opens with
+# `{{ if eq .chezmoi.os "windows" }}`, so its entire body is dead text on
+# Linux. A single-OS run would report green for templates it never entered.
 
 on:
   pull_request:
@@ -76,8 +75,8 @@ jobs:
       #
       # The first draft deleted home/.chezmoiexternal.toml to make the run
       # hermetic and 0.2s. Windows failed on the very first CI run:
-      # run_onchange_before_clear-readonly-externals.ps1.tmpl reads that file
-      # with `include` and asserts it contains five $jdkNNVersion pins. Removing
+      # run_onchange_before_clear-readonly-externals.ps1.tmpl (since retired) read
+      # that file with `include` and asserted it contains five $jdkNNVersion pins. Removing
       # a file that other templates read renders a tree that does not exist --
       # the check would have been fast, green, and testing the wrong layout.
       # Linux and macOS passed, because that script's body sits inside a

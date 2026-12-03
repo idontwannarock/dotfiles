@@ -4,7 +4,6 @@
 把 Claude Code 的 auto-memory 統一到 `~/.agent/memory/<id>` 這個可預期的共享
 路徑,使記憶不再鎖在 Claude 私有的 `projects/` 樹下(model agnostic),且同一 repo 的
 所有 worktree 共用一份記憶。適用於 git repo 與非 git 專案目錄。
-
 ## Requirements
 ### Requirement: SessionStart 觸發以 union-append 併入且不覆寫既有 hook
 
@@ -55,8 +54,7 @@
 `<id> = slug(id_root)`,slug 為把絕對路徑的 `/` 換成 `-`。slug 規則 SHALL NOT 因本需求而
 改變。
 
-因 git repo 的 `id_root` 為 `dirname(common-dir)`(一般 repo 是主 checkout、bare+worktree
-是容器),同一 repo 的所有 worktree SHALL 解析到同一 `<id>`;而 `settings_root` 為各
+因 git repo 的 `id_root` 為 `dirname(common-dir)`(即主 checkout),同一 repo 的所有 worktree SHALL 解析到同一 `<id>`;而 `settings_root` 為各
 worktree 自身的 toplevel,故每個 worktree SHALL 各自持有指向同一 `<id>` 的
 `settings.local.json`。不同路徑的專案 SHALL 解析到不同 `<id>`。
 
@@ -75,11 +73,6 @@ worktree 自身的 toplevel,故每個 worktree SHALL 各自持有指向同一 `<
 - **WHEN** 於 linked worktree 執行 apply
 - **THEN** 寫入的是**該 worktree** 的 `.claude/settings.local.json`(非主 checkout 的),
   其 `autoMemoryDirectory` 值為共享的 `~/.agent/memory/<id>`
-
-#### Scenario: bare+worktree 以容器路徑為 id
-
-- **WHEN** cwd 為 `<container>/.bare` 佈局下任一 worktree
-- **THEN** `<id>` 為 `<container>` 絕對路徑的 slug
 
 #### Scenario: 非 git 專案目錄以自身為錨點
 
@@ -268,3 +261,4 @@ LF 結尾。
 
 - **WHEN** 對同一專案連續執行 apply 兩次
 - **THEN** 第二次目標已有內容、值已為 canonical → 不搬移、不產生變更
+

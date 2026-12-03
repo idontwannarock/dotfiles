@@ -17,11 +17,11 @@ description: "本專案的 domain 詞彙:chezmoi 模型、Git 工作區、開發
 
 **Git / 工作區**
 
-- **worktree** — 為某個 workflow 隔離的工作區(`git worktree add`);由 `worktree` / `finish-branch` skill 建立與收尾。兩者都以「main checkout vs linked worktree」判定每一步該站在哪個目錄。
+- **worktree** — 為某個 workflow 隔離的工作區(`git worktree add`);由 `dev-workflow` 依 `~/.agent/reference/git-worktree-hazards.md` 建立,由 `finish-branch` skill 收尾。兩者都以「main checkout vs linked worktree」判定每一步該站在哪個目錄。
 
 **開發流程**
 
-- **discipline skills** — 六個自家 skill:`grill`、`tdd`、`diagnose`、`verify-done`、`worktree`、`finish-branch`(取代已退役的 `superpowers` plugin)。
+- **discipline skills** — 四個自家 skill:`grill`、`tdd`、`diagnose`、`finish-branch`(取代已退役的 `superpowers` plugin)。
 - **dev-workflow** — 編排 skill,跑完整 OpenSpec 生命週期:選流程 → grill → spec → 實作(tdd)→ verify → review → merge。
 - **對造(counterpart)** — 跨模型 review 中,由主 agent 經 agent 多工器(herdr 或 Ghostex,透過 `agent-mux`)派工、kind 與自己不同的那個 agent。它工作於 repo 內、唯讀、自行蒐證(只收到 branch 與 repo 路徑,不收主 agent 挑好的 diff),產出經檔案回傳。「跨模型」指的是**模型層**的多樣性——同一模型換 prompt 只是 prompt 層,先驗與盲點仍共享。
 - **分歧(split)** — 跨模型 review 的三種分級之一:一造提出、另一造未表態的發現。分歧是輸出而非待消除的雜訊,一律呈給使用者裁決,模型不得自行決定。另兩級為 Critical(兩造皆立或反駁失敗)與 Refuted(反駁成立)。
@@ -34,7 +34,7 @@ description: "本專案的 domain 詞彙:chezmoi 模型、Git 工作區、開發
 - **handoff 生命週期** — `~/.agent/handoffs/<repo-slug>/` 同時是待辦清單:`handoff` 寫入、`handoff-list` 唯讀列出未封存項、`pickup` 接手並在 `## Next steps` 全數達成、使用者確認後把檔案 `mv` 進 `archive/` 子目錄。`pickup` 只 glob `<repo-slug>/*.md`,故封存項天然退出所有查找。三條紅線:不 `rm`、不由 agent 判定完成、`handoff-list` 不標註「可能已完成」候選。刻意**不與 `finish-branch` 耦合** —— 跨 repo 交接與 `code:review-architecture` 報告不對應任何分支,綁在一起會讓它們永遠無法封存。
 - **`~/.agent` shared body** — 中性、tool-agnostic 位置(`~/.agent/reference/`),由 `dot_agent/` 部署;各工具 prompt 用絕對路徑指過來,改一次全工具生效。也放 `workflow-registry.md` 與 `workflows/<slug>/active_workflows.md`。
 - **兩層 context** — 知識依作用域分兩層,格式與載入時機相同(皆為 OKF bundle、皆非自動載入、需要時才讀),差別只在範圍。**machine-level** 在 `~/.agent/reference/`,跨 repo、經 chezmoi 部署到每台機器;**repo-level** 在本 repo 的 `context/`,只屬於這個 repo、不部署。判斷放哪一層:問「換一個專案還成立嗎」。
-- **auto-memory / path-slug** — Claude auto-memory 統一在 `~/.claude/memory/<id>`,其中 `<id> = slug(dirname(realpath(git-common-dir)))`(絕對路徑、`/`→`-`);由 `claude-memory-seed`(SessionStart hook + 全域 post-checkout 分派)播種,含自動遷移。local-files store 共用同一把 key。
+- **auto-memory / path-slug** — Claude auto-memory 統一在 `~/.agent/memory/<id>`,其中 `<id> = slug(dirname(realpath(git-common-dir)))`(絕對路徑、`/`→`-`);由 `claude-memory-seed`(SessionStart hook + 全域 post-checkout 分派)播種,含自動遷移。local-files store 共用同一把 key。
 
 **承載物 / 自動化**
 

@@ -81,9 +81,10 @@ AppData
 {{- end }}
 
 # ── Wave 10 toolchain: java version aliases (Windows only) ─────────────────
-# 5 .cmd wrappers delegate java8/11/17/21/25 to ~/.local/opt/jdk-N/bin/java.exe.
+# .cmd wrappers: java, javac, java8/11/17/21/25 delegate to ~/.local/opt/jdk-N/bin/java.exe;
+# python3.11 and python3.13 are version aliases.
 # The use-java switcher lives under Documents/, already excluded on non-Windows.
-# See .chezmoiexternal.toml Wave 10 block.
+# The JDKs are installed by run_install-00-opt-archives.ps1.tmpl.
 {{- if ne .chezmoi.os "windows" }}
 .local/bin/java.cmd
 .local/bin/javac.cmd

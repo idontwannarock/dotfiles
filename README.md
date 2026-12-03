@@ -201,9 +201,10 @@ chezmoi: .local/opt/jdk-17/bin/server/classes.jsa: Access is denied.
 external archive 時把它映射成 Windows 的 `ReadOnly` 檔案屬性，下次升版就無法覆寫自己
 寫出來的檔案。chezmoi 不會為了自己的寫入而暫時解除唯讀（[twpayne/chezmoi#3441](https://github.com/twpayne/chezmoi/issues/3441)）。
 
-自動修復：`run_onchange_before_clear-readonly-externals.ps1.tmpl` 會在 apply 進入寫入
-階段之前清掉 `~/.local/opt/jdk-*` 底下的 `ReadOnly` 屬性。它以 `.chezmoiexternal.toml`
-裡的五個 JDK 版本 pin 為 onchange key，只有版本異動時才跑。
+現況：這個錯誤不會再出現。JDK 與 go 改由 `run_install-00-opt-archives.ps1.tmpl` 安裝：
+URL 變動才重裝，並以 `Remove-Item -Force` 刪掉整個目錄再重建，chezmoi 不再寫入
+`~/.local/opt/jdk-*`。原本的 `run_onchange_before_clear-readonly-externals.ps1.tmpl`
+已在 #184 刪除。強制重裝的指令寫在 `run_install-00-opt-archives.ps1.tmpl` 開頭的註解。
 
 ---
 
@@ -388,7 +389,7 @@ dotfiles/
 | [Codex CLI](docs/codex-cli.md) | Codex CLI 設定、skills、Claude workflow 對齊 |
 | [Git 憑證管理](docs/git-credentials.md) | Git 遠端認證（GCM、SSH、WSL） |
 | [Windows 上的 Git PATH](docs/git-windows-path.md) | 為何 Machine PATH 要手動插一條，以及 Git 更新後要驗什麼 |
-| [herdr](docs/herdr.md) | Agent 多工器的實測行為與陷阱（Linux/macOS） |
+| [herdr](docs/herdr.md) | Agent 多工器的實測行為與陷阱（已在 WSL2 與 Windows 原生驗證） |
 | [PowerShell](docs/powershell.md) | PowerShell profile 設定與依賴 |
 | [Private workspaces](docs/private-workspaces.md) | 不公開的設定放在獨立 private repo，每台機器選要裝哪些 |
 | [Renovate](docs/renovate.md) | external 工具版本自動追蹤與 auto-merge |

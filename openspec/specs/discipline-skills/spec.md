@@ -1,10 +1,10 @@
 # discipline-skills Specification
 
 ## Purpose
-定義自家開發紀律 skills(grill/tdd/diagnose/verify-done/worktree/finish-branch)的跨工具(Claude/Codex)部署方式與各自行為契約。
+定義自家開發紀律 skills(grill/tdd/diagnose/finish-branch)的跨工具(Claude/Codex)部署方式與各自行為契約。
 ## Requirements
 ### Requirement: 跨工具部署
-六個自家流程/紀律 skills(`grill`、`tdd`、`diagnose`、`verify-done`、`worktree`、`finish-branch`)SHALL 以 chezmoi shared-body(`home/.chezmoitemplates/skills/<name>.md`)+ per-tool name-map wrapper 部署,Claude 與 Codex 共用同一份身體。
+四個自家流程/紀律 skills(`grill`、`tdd`、`diagnose`、`finish-branch`)SHALL 以 chezmoi shared-body(`home/.chezmoitemplates/skills/<name>.md`)+ per-tool name-map wrapper 部署,Claude 與 Codex 共用同一份身體。
 
 #### Scenario: chezmoi apply 後雙工具可用
 - **WHEN** `chezmoi apply` 完成
@@ -66,7 +66,7 @@
 
 #### Scenario: 無可測 seam
 - **WHEN** 任務無可測 seam 或不值得建測試設施
-- **THEN** Claude SHALL 明說跳過 tdd,結果正確性由 verify-done 把關
+- **THEN** Claude SHALL 明說跳過 tdd,結果正確性由完工前執行專案驗證命令把關
 
 ### Requirement: diagnose 除錯紀律
 `diagnose` SHALL 以 feedback loop 為先:先建立能穩定重現失敗的命令,之後才允許提出假設;假設 SHALL 為 3-5 個可否證項目並排序;一次只驗證一個變數。
@@ -79,23 +79,8 @@
 - **WHEN** 根因確定、準備修復
 - **THEN** Claude SHALL 先在正確的 seam 寫 regression test;若不存在正確的 seam,SHALL 將此事實回報為發現而非硬寫測試
 
-### Requirement: verify-done 證據紀律
-`verify-done` SHALL 要求在宣稱「完成 / 修好 / 通過」之前實際執行驗證命令並確認輸出;測試失敗時 SHALL 如實回報並附輸出。
-
-#### Scenario: 完工宣稱前驗證
-- **WHEN** Claude 準備宣稱實作完成
-- **THEN** SHALL 先執行驗證命令並以實際輸出為證據
-
-### Requirement: worktree 與 finish-branch 雙架構支援
-`worktree` 與 `finish-branch` SHALL 原生支援 normal 與 bare-worktree 兩種 repo 架構,依 ARCH 偵測自動選擇對應機制,不依賴外部 override 說明。
-
-#### Scenario: normal 架構下建立工作區
-- **WHEN** ARCH=normal 且需要新工作區
-- **THEN** `worktree` SHALL 以最新的 `main` 為明確起點建立 worktree(命令含 `main` start-point),SHALL NOT 從當前 HEAD 分支
-
-#### Scenario: bare-worktree 下建立工作區
-- **WHEN** ARCH=bare-worktree 且需要新工作區
-- **THEN** `worktree` SHALL 以 `git --git-dir=.bare worktree add -b <branch> <branch> main` 建立(目錄與 branch 同名,無強制前綴),並依 bare-worktree 的手動規則(autoMemoryDirectory key)解析 registry 後登記 active_workflows
+### Requirement: finish-branch 收尾行為
+`finish-branch` SHALL 以「主 checkout 與 linked worktree」判定每一步的工作目錄:rebase 在 worktree 內執行,整合與處置在主 checkout 執行,不依賴外部 override 說明。`worktree` skill 已刪除,建立隔離工作區的規則見 `workflow-instructions`。
 
 #### Scenario: finish-branch 選項行為
 - **WHEN** 使用者選擇 Keep 或 Push + PR(PR 尚未 merge)
@@ -104,10 +89,6 @@
 #### Scenario: finish-branch 失敗中止
 - **WHEN** merge/rebase 序列中任一命令失敗(含 `--ff-only` 失敗)
 - **THEN** `finish-branch` SHALL 立即停止,SHALL NOT 執行後續 dispose 或 row 移除,並回報狀態
-
-#### Scenario: bare-worktree 下收尾
-- **WHEN** ARCH=bare-worktree 且執行 `finish-branch` 的本地 merge
-- **THEN** SHALL rebase 後從 `main/` worktree 以 `--ff-only` merge;merge 確認完成後才處置 worktree 與 branch,全程不需查閱額外 override 文件
 
 #### Scenario: Discard 確認 gate
 - **WHEN** 使用者選擇 Discard(捨棄未 merge 的工作)
@@ -123,4 +104,8 @@
 - **WHEN** 有人主張為 Push + PR 收尾的 `git branch -D` 補上使用者確認,或反過來移除 Discard 的確認 gate
 - **THEN** SHALL NOT 採納。兩者風險不同:Discard 銷毀的是未合併的成果,Push + PR 收尾在此之前已有內容比對把關
 - **AND** 為每次例行清理加設確認會使該 gate 被學會忽略,而被學會忽略的 gate 比沒有 gate 更糟
+
+#### Scenario: linked worktree 下收尾
+- **WHEN** 在 linked worktree 執行 `finish-branch` 的本地 merge
+- **THEN** SHALL 先在 worktree 內 rebase `main`,再回到主 checkout 以 `--ff-only` merge;merge 確認完成後才處置 worktree 與 branch,全程不需查閱額外 override 文件
 
