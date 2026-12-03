@@ -20,6 +20,8 @@ description: "openspec/specs/ 下的 capability 依什麼邊界分組,以及某�
 
 **自有工具程式** — `tools/` 下的原始碼及其發佈與資料來源:由 CI 編譯成 release,再經 chezmoi external 拉回各平台。判準是「這是我們寫的程式碼,不是設定」。
 
+**各 app 的使用者設定** — 某個 app 的設定該長什麼樣、怎麼部署到使用者機器:shell、PowerShell profile、終端機快捷鍵、Claude Code、Codex 的設定。判準是「這條規則規範的對象是某個 app 的設定內容」。與 chezmoi 骨架的分界:骨架管 chezmoi 的 source 怎麼寫,這組管 app 的設定要有什麼;shell 設定模板的平台拆法因此歸這組。與 Provisioning 的分界:Provisioning 管 app 或工具本身有沒有裝好,這組管裝好之後的設定。
+
 **CI 驗證關卡** — 在 PR 階段自動執行、失敗即擋下合併的檢查。判準是「這條規則規範的是 CI 要驗什麼、何時觸發」,與上一組的分界是:上一組管**產出**,這組管**把關**。
 
 **開發流程** — 判準是「這條規則規範的是**怎麼做事**,不是機器上有什麼」:流程步驟、紀律、併發與收尾、產出去向。
