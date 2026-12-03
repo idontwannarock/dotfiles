@@ -1,0 +1,10 @@
+{{- /* Claude name-map for the shared confluence-team-doc workflow reference (keep in step with SKILL.md.tmpl) */ -}}
+{{- $n := dict
+    "tool" "claude"
+    "ask" "AskUserQuestion"
+    "askOne" "in a single AskUserQuestion call"
+    "askTpl" "AskUserQuestion templates"
+    "memDir" "the project memory directory"
+    "memCheck" "Memory file written and `MEMORY.md` updated"
+    "regNote" "Per-project page-ID registries and any project-specific overrides are stored as `reference-*` / `feedback-*` memory files." -}}
+{{ template "skills/confluence-team-doc/workflow.md" (dict "n" $n) -}}

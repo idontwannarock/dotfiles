@@ -48,6 +48,8 @@ npm 版只是一層 Node wrapper，裡面跑的是同一個 `codex.exe`。換成
 
 Claude 端是 command 的能力（`/handoff`、`/pickup`、`/code:review-architecture`）在 Codex 一律包成 skill，部署到 `~/.codex/skills/<name>/`，與 Claude 共用 `.chezmoitemplates/skills/<name>.md` 的同一份 body —— 行為相同，只有 frontmatter 依各工具慣例不同。
 
+`confluence-team-doc` 也共用 body。它的團隊 space 座標在 skill 目錄下的 `.local/space.md`，不進版控，也不由 chezmoi 部署，所以每台機器的 Codex 端要自己建立這個檔。Codex 端的 `twg` 指令能否帶到 `TWG_COMMAND_SURFACE_RESTRICTION=basic-v1` 這個環境變數，目前未驗證。
+
 其中 `code:review-architecture` 的檔案方位與實跑經驗見 [claude-code.md](claude-code.md) 的 Arch Review 章節，行為契約見 [`openspec/specs/review-architecture/spec.md`](../openspec/specs/review-architecture/spec.md)。
 
 八支 `review-*` skill 同樣共用 body。它們的觀點放在 `~/.agent/reference/review-lenses/` —— tool-agnostic 的純檔案，兩端指向同一批路徑。這對 Codex 特別重要：改制前拿到的是一張列著 `subagent_type` 名字的表，那些 agent 只存在於 Claude 端，Codex 實際能讀到的只有表格裡那一行 focus 說明。派工方式是 body 裡少數的 reader-axis 分支之一：Claude 用 Agent tool 派 `reviewer`，Codex 用 `spawn_agent` 派，兩端都是一個 lens 一個 agent、同一輪平行送出。差別在唯讀性怎麼來：Claude 的 `reviewer` 由 `tools` 欄位鎖死，Codex 的 spawned agent 與呼叫者同工具，唯讀只能寫進指令裡。細節見 [claude-code.md](claude-code.md) 的 Code Review 章節。

@@ -1,0 +1,15 @@
+{{- /* Codex name-map for the shared confluence-team-doc body */ -}}
+{{- $n := dict
+    "tool" "codex"
+    "ask" "a question in chat"
+    "askOne" "in one chat message, then wait for the answer"
+    "askTpl" "the question wording for each checkpoint"
+    "memDir" "`~/.codex/memories/<repo-slug>/`"
+    "memCheck" "Memory file written in `~/.codex/memories/<repo-slug>/`"
+    "regNote" "Per-project page-ID registries and any project-specific overrides are stored as `reference-*` / `feedback-*` memory files in `~/.codex/memories/<repo-slug>/`." -}}
+---
+name: confluence-team-doc
+description: "Use when the user asks to record technical findings, architecture/design notes, or operational procedures into the team Confluence space — triggers include 「記錄到 Confluence」、「寫成文件」、「put this on the wiki」、「document this」、「建一個 ARCH 頁」、「建 RUNBOOK」, or any request to create/update pages in a Confluence space that hosts several sibling projects under shared category folders. Skip for code comments, README edits, in-line docs, repos with no associated team Confluence space, or trivial single-page notes that don't need cross-linking."
+---
+
+{{ template "skills/confluence-team-doc.md" (dict "n" $n) -}}

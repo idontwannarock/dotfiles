@@ -36,7 +36,9 @@ AppData
 # map are internal topology, so they live in an untracked .local/ beside the
 # skill. Ignoring the target path makes `chezmoi add` on it refuse, which is
 # the guard — the skill body itself stays managed and shareable.
+# Both tools deploy the skill, so both target paths are guarded.
 .claude/skills/confluence-team-doc/.local
+.codex/skills/confluence-team-doc/.local
 
 # ── wsl-chrome-cdp: WSL-only (netsh portproxy + Windows Chrome) ────────
 {{- if ne .chezmoi.os "linux" }}

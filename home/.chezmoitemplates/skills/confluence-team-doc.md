@@ -1,15 +1,10 @@
----
-name: confluence-team-doc
-description: Use when the user asks to record technical findings, architecture/design notes, or operational procedures into the team Confluence space — triggers include 「記錄到 Confluence」、「寫成文件」、「put this on the wiki」、「document this」、「建一個 ARCH 頁」、「建 RUNBOOK」, or any request to create/update pages in a Confluence space that hosts several sibling projects under shared category folders. Skip for code comments, README edits, in-line docs, repos with no associated team Confluence space, or trivial single-page notes that don't need cross-linking.
----
-
 # Confluence Team Doc
 
 Orchestrate Confluence page creation in the team space — placement, title convention, ARCH/RUNBOOK split, cross-linking, project-hub indexing, and memory recording, in the correct order.
 
 **Which space, and its page IDs, live in `.local/space.md` — a machine-local file that is deliberately not in version control** (this skill ships in a public dotfiles repo; site host, `cloudId`, space key and the folder map are internal topology). Read it first. If it is absent, this machine has not been configured: ask the user for the space, then write the file — never inline the coordinates back into this skill or its references.
 
-The canonical **document-classification and naming standard** (the closed type vocabulary, the ARCH/KB/Hub decision rule, the `[TYPE][Project] Subject` grammar) lives locally in `references/doc-taxonomy.md` — apply it directly, never fetch Confluence to look it up. Per-project page-ID registries and any project-specific overrides are stored as `reference-*` / `feedback-*` memory files. This skill orchestrates the **order of operations** that uses those conventions correctly — especially the step every fresh agent forgets: **updating the index** (the project hub for project docs, the KB index page for general KB).
+The canonical **document-classification and naming standard** (the closed type vocabulary, the ARCH/KB/Hub decision rule, the `[TYPE][Project] Subject` grammar) lives locally in `references/doc-taxonomy.md` — apply it directly, never fetch Confluence to look it up. {{ .n.regNote }} This skill orchestrates the **order of operations** that uses those conventions correctly — especially the step every fresh agent forgets: **updating the index** (the project hub for project docs, the KB index page for general KB).
 
 ## When to use
 
@@ -52,14 +47,14 @@ and create the container pattern.
 1. Load conventions          — read `.local/space.md` for coordinates + doc-taxonomy/page-anatomy/workflow for rules
 2. Classify doc type         — apply doc-taxonomy.md (2-question rule + closed vocab); decide PAIR vs single
 3. Search for collisions     — CQL against the space (uniqueness rule)
-4. Confirm with user         — title + content depth via AskUserQuestion
+4. Confirm with user         — title + content depth via {{ .n.ask }}
 5. Create page(s)            — use the template page from `.local/space.md` as starting structure
 6. Cross-link the pair       — ARCH ↔ RUNBOOK info panels (if pair)
 7. Update the index          — project hub OR KB index. NON-SKIPPABLE. The recurring failure mode.
 8. Record in memory          — page IDs + URLs as a reference-* memory file
 ```
 
-**Read `references/workflow.md` before executing step 1.** It contains the concrete CQL queries, AskUserQuestion templates, and verification checks for each step.
+**Read `references/workflow.md` before executing step 1.** It contains the concrete CQL queries, {{ .n.askTpl }}, and verification checks for each step.
 
 ## Required reading by phase
 
@@ -78,13 +73,13 @@ and create the container pattern.
 | Bundling ARCH+RUNBOOK into one page | Feels economical | Re-read `page-anatomy.md` §1 for the layering rationale; almost always two pages is correct. |
 | Omitting the project on a project-scoped sub-topic doc (`[ARCH] Profanity Filter`) | Works on single-project spaces, fails on team spaces | Project-scoped types (ARCH/API/RUNBOOK/DESIGN/POC/ROADMAP/REPORT/POSTMORTEM) MUST include project: `[ARCH][Order Service] Profanity Filter`. Exception: the project-level umbrella doc, where the subject IS the project (`[ARCH] Order Service`). General types (KB/GUIDELINE/SCHEDULE) OMIT project — see doc-taxonomy.md. |
 | Inventing a prefix or mixing case (`[Postmortem]`, `[Report]`) | No canonical list in view | Vocabulary is closed & ALL-CAPS; pick from doc-taxonomy.md. Add a new type by editing that file first. |
-| Creating page then discovering title collision | Skipped step 3 | Always CQL-search before AskUserQuestion. |
+| Creating page then discovering title collision | Skipped step 3 | Always CQL-search before {{ .n.ask }}. |
 | Treating hub update as conditional ("if it exists") | Baseline agents phrase this defensively | Hub exists if memory says it exists. If memory says it exists, update it — full stop. |
 
 ## Red flags — STOP and re-orient
 
 - "I'll skip the hub update, it's just an index" → **NO.** THE recurring failure mode. Update the hub.
-- "User said one page, so I'll bundle ARCH+RUNBOOK" → If content has algorithm AND procedure, propose the split via AskUserQuestion.
+- "User said one page, so I'll bundle ARCH+RUNBOOK" → If content has algorithm AND procedure, propose the split via {{ .n.ask }}.
 - "I'll skip CQL search, the title looks unique" → Confluence enforces space-wide uniqueness. Always search.
 - "I'll create the page first then add cross-links" → Order is fixed: create → cross-link → hub → memory. None optional.
 
