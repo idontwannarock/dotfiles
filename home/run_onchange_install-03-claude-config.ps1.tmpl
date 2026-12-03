@@ -77,10 +77,6 @@ try {
 
     $ErrorActionPreference = "Stop"
 
-    # jdtls moved OFF scoop in Wave 11 (2026-06-18): now provided by
-    # .chezmoiexternal.toml at ~/.local/opt/jdtls, launched via ~/.local/bin/jdtls(.cmd).
-    # Do NOT reintroduce `scoop install jdtls` here -- it would undo the migration.
-
     $pluginCache = Join-Path $env:USERPROFILE ".claude\plugins\cache"
 
     Log-Section "drop the stale caches the retired plugins leave behind"

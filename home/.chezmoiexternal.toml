@@ -5,7 +5,7 @@
 # annotation comment naming the datasource + depName; a custom regex manager in
 # renovate.json reads them and opens a PR when a newer upstream version exists.
 # To add a future tool, copy the annotation format from a neighbouring pin (full
-# details + the deferred tools jdtls/ffmpeg/dos2unix/vim in docs/renovate.md).
+# details + the deferred tools ffmpeg/dos2unix/vim in docs/renovate.md).
 # Pins with no annotation are not tracked; statusline/passgen are self-built.
 #
 # ⚠ refreshPeriod rule — read this before adding an entry.
@@ -311,36 +311,6 @@
     type = "archive"
     url = "https://archive.apache.org/dist/maven/maven-{{ $mavenMajor }}/{{ $mavenVersion }}/binaries/apache-maven-{{ $mavenVersion }}-bin.zip"
     stripComponents = 1
-
-# Scoop migration -- Wave 11 (2026-06-18)
-# jdtls (Eclipse JDT Language Server) -- the last dev tool still on scoop after
-# Wave 10 moved the JDKs off. jdtls is a Java app: a python launcher (bin/jdtls)
-# over OSGi plugin jars. The tarball extracts FLAT (bin/, plugins/, config_win/,
-# config_ss_win/, config_*, features/) with no versioned top-level dir, so -- like
-# Wave 9 nvm -- we use `type = "archive"` WITHOUT stripComponents.
-#
-# Runtime needs (1) a JDK >= 21 and (2) a python3. (1) is satisfied by Wave 10's
-# ~/.local/opt/jdk-21 -- jdtls.py reads $JAVA_HOME itself, which 22-use-java.ps1
-# persists. (2) is satisfied by Wave 10's uv-managed CPython; the ~/.local/bin/jdtls
-# wrapper resolves it via `uv python find` (the system python is a WindowsApps stub).
-#
-# Eclipse publishes under snapshots/ with a milestone+timestamp filename. milestones/
-# no longer carries this build -- Eclipse prunes it. Pin BOTH the milestone and the
-# build timestamp (cf. Wave 6 ffmpeg). Do NOT use jdt-language-server-latest.tar.gz
-# (breaks reproducibility). To upgrade: bump $jdtlsVersion to a CURRENT snapshots
-# build + rerun `chezmoi apply` (old snapshot builds 404 once pruned).
-# renovate: ignore — mirrored by mirror-externals.yml (Eclipse snapshots/ milestone+timestamp build is pruned over time and has no datasource; re-hosted verbatim for durability so the pinned URL never 404s).
-{{- $jdtlsVersion := "1.64.0-202611242119" }}
-
-# exact = true prunes stale files on a version bump. jdtls jars carry the version
-# in their filename, so a non-exact archive would leave the OLD version's jars in
-# plugins/ on every bump (they accumulate). Unlike Wave 9 nvm, jdtls writes no
-# runtime state into its install dir (config_win/ holds only config.ini), so exact
-# pruning is safe. Now that the mirror bumps jdtls regularly, this keeps it clean.
-[".local/opt/jdtls"]
-    type = "archive"
-    exact = true
-    url = "https://github.com/idontwannarock/dotfiles/releases/download/mirror-jdtls-{{ $jdtlsVersion }}/jdt-language-server-{{ $jdtlsVersion }}.tar.gz"
 
 # Scoop migration -- Wave 12a (2026-06-18)
 # dos2unix: single standalone binary (no DLLs -- verified the .exe runs alone).

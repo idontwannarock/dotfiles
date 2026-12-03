@@ -1,7 +1,7 @@
 name: mirror-externals
 
-# Handles the external tools Renovate cannot track directly. Three are re-hosted +
-# layout-normalized to this repo's own Releases (vim, jdtls, dos2unix), then get a
+# Handles the external tools Renovate cannot track directly. Two are re-hosted +
+# layout-normalized to this repo's own Releases (vim, dos2unix), then get a
 # one-line pin-bump PR against home/.chezmoiexternal.toml. Nothing auto-merges;
 # nothing changes a machine until the PR is merged and `chezmoi apply` runs.
 #
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false   # one tool's failure must not block the others
       matrix:
-        tool: [vim, jdtls, dos2unix]
+        tool: [vim, dos2unix]
     steps:
       # Prefer MIRROR_PAT, fall back to GITHUB_TOKEN: a PR opened by GITHUB_TOKEN does
       # not trigger other workflows, so the validate-externals check won't run on it and

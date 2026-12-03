@@ -209,8 +209,6 @@ skill 本身另外 gate 在 `HERDR_ENV=1`，不在 herdr pane 裡會自己拒絕
 | [Claude Code](https://claude.com/claude-code) | `claude plugin` 指令 | 必須先安裝 |
 | [jq](https://jqlang.github.io/jq/) | plugin hook 腳本 | Windows: `.chezmoiexternal.toml` 自動下載至 `~/.local/bin/jq.exe`；Unix: brew / apt |
 | [dos2unix](https://dos2unix.sourceforge.io/) | 修復 hook CRLF (Windows) | Windows: `.chezmoiexternal.toml` 自動下載至 `~/.local/bin` |
-| [jdtls](https://github.com/eclipse-jdtls/eclipse.jdt.ls) | Java LSP server | Windows: `.chezmoiexternal.toml` 自動下載至 `~/.local/opt/jdtls`（Wave 11）；Linux: 同步腳本自動下載 |
-| JDK 21+ | jdtls 執行環境 | wrapper (`~/.local/bin/jdtls`) 從 `JAVA_HOME` / `~/.local/opt/jdk-N` 選擇（Windows 經 uv-managed python 啟動 launcher） |
 
 ### Plugin Scope 管理
 

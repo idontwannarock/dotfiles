@@ -102,20 +102,19 @@ Optional fields: `versioning=<scheme>` (e.g. `loose` for CalVer), and
 
 ## Mirror phase (self-hosted tools)
 
-Three tools cannot be tracked by a Renovate datasource *and* be handed to chezmoi
+Two tools cannot be tracked by a Renovate datasource *and* be handed to chezmoi
 directly, so a GitHub Actions workflow ([`.github/workflows/mirror-externals.yml`](../.github/workflows/mirror-externals.yml))
 re-hosts and layout-normalizes them under this repo's own Releases:
 
 | Tool | Why the upstream is hard | What the mirror does |
 |------|--------------------------|----------------------|
 | `vim` | upstream names the runtime dir `vimXX` by MAJOR.MINOR, coupling the version into 15 `.cmd` wrappers | renames it to a stable `current/` so the wrappers never change |
-| `jdtls` | Eclipse `snapshots/` builds are pruned over time (a pinned URL eventually 404s) | re-hosts the tarball verbatim for durability |
 | `dos2unix` | version lives only on an HTML page (waterlander.net), no datasource | scrapes the version, re-hosts the single `.exe` at a stable URL |
 
 The workflow runs weekly (plus `workflow_dispatch`), publishes `mirror-<tool>-<version>`
 releases (notes record the upstream URL + version + sha256), and opens a one-per-tool
 pin-bump PR labelled `dependencies` — so these bumps arrive the same way Renovate's do,
-just from our own workflow. The three pins stay `# renovate: ignore` so Renovate leaves
+just from our own workflow. The two pins stay `# renovate: ignore` so Renovate leaves
 them alone, but their PRs go through the same `gate` and the same auto-merge as everything
 else (see [Auto-merge](#auto-merge)); `chezmoi apply` is still manual. Seed mode
 (`workflow_dispatch` with `publish_only=true`) creates the releases without opening PRs.
@@ -146,7 +145,7 @@ low-risk updates merge themselves once it passes.
   and blocks the merge.
 - **Mirror PRs too:** the `mirror-externals` workflow opens its PRs with a PAT (not the
   default token, whose PRs don't trigger other workflows) and enables squash auto-merge,
-  so vim/jdtls/dos2unix bumps flow through the same gate.
+  so vim/dos2unix bumps flow through the same gate.
 - **Machines are still safe:** auto-merge only lands the pin on `main`. Nothing changes
   a machine until you run `chezmoi apply`.
 

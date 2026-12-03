@@ -45,7 +45,7 @@ $packages = @(
     @{ Name = "docker-compose"; Reason = "standalone binary now at ~/.local/bin/docker-compose.exe" }
     @{ Name = "ffmpeg";        Reason = "BtbN static build now supplies ffmpeg/ffprobe/ffplay via chezmoi-external" }
     @{ Name = "vim";           Reason = "full distribution now at ~/.local/share/vim with .cmd wrappers in ~/.local/bin" }
-    @{ Name = "jdtls";         Reason = "now at ~/.local/opt/jdtls, launched by the ~/.local/bin/jdtls wrapper"; PruneShims = $true }
+    @{ Name = "jdtls";         Reason = "retired; nothing uses it, so the scoop copy is stale"; PruneShims = $true }
     @{ Name = "dos2unix";      Reason = "single standalone binary now at ~/.local/bin/dos2unix.exe" }
 )
 

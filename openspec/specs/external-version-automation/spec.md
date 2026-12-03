@@ -1,6 +1,6 @@
 ## Purpose
 
-定義如何讓 [Renovate](https://docs.renovatebot.com/) 自動追蹤 `home/.chezmoiexternal.toml` 裡釘住版本的第三方 CLI 工具:用行內 `# renovate:` 註解 + 一個 custom regex manager,讓 Renovate 偵測上游新版並開 PR(人工 review + `chezmoi apply` 才生效)。上游偵測或落地版面太雜的工具(jdtls / ffmpeg / dos2unix / vim)明確延後到 mirror 階段;自建的 statusline / passgen 不追蹤。
+定義如何讓 [Renovate](https://docs.renovatebot.com/) 自動追蹤 `home/.chezmoiexternal.toml` 裡釘住版本的第三方 CLI 工具:用行內 `# renovate:` 註解 + 一個 custom regex manager,讓 Renovate 偵測上游新版並開 PR(人工 review + `chezmoi apply` 才生效)。上游偵測或落地版面太雜的工具(ffmpeg / dos2unix / vim)明確延後到 mirror 階段;自建的 statusline / passgen 不追蹤。
 ## Requirements
 ### Requirement: Renovate config detects external version pins
 The repository SHALL contain a root `renovate.json` with a custom regex manager that targets `home/.chezmoiexternal.toml` and extracts the current version from each annotated pin. The config SHALL pass `renovate-config-validator`.
@@ -89,11 +89,7 @@ non-empty). Any failure SHALL fail the required check.
 - **THEN** the render/URL step fails and the required gate check fails
 
 ### Requirement: Messy-upstream tools are mirrored, not Renovate-tracked
-Tools whose upstream detection or on-disk layout is messy — jdtls, vim, and dos2unix — SHALL NOT receive a Renovate bump-enabling annotation. Instead, each SHALL be mirrored to this repo's own GitHub Releases by the `external-tool-mirroring` workflow, and its external in `home/.chezmoiexternal.toml` SHALL point at that mirror release. Each SHALL carry a short `# renovate: ignore` comment recording that it is mirrored by `mirror-externals.yml`. Renovate SHALL NOT open bump PRs for these pins (the mirror workflow opens them instead). ffmpeg is NOT in this set — it is a directly-annotated Renovate pin.
-
-#### Scenario: A mirrored tool is ignored by Renovate, bumped by the workflow
-- **WHEN** the `jdtls` pin is read
-- **THEN** it carries a `# renovate: ignore` comment stating it is mirrored by `mirror-externals.yml`, has no `# renovate: datasource=…` enabling annotation, and its `url` points at a `mirror-jdtls-*` release in this repo
+Tools whose upstream detection or on-disk layout is messy — vim and dos2unix — SHALL NOT receive a Renovate bump-enabling annotation. Instead, each SHALL be mirrored to this repo's own GitHub Releases by the `external-tool-mirroring` workflow, and its external in `home/.chezmoiexternal.toml` SHALL point at that mirror release. Each SHALL carry a short `# renovate: ignore` comment recording that it is mirrored by `mirror-externals.yml`. Renovate SHALL NOT open bump PRs for these pins (the mirror workflow opens them instead). ffmpeg is NOT in this set — it is a directly-annotated Renovate pin.
 
 #### Scenario: vim's wrapper coupling is resolved by mirroring
 - **WHEN** the `vim` pin and its `.cmd` wrappers are read
@@ -101,5 +97,5 @@ Tools whose upstream detection or on-disk layout is messy — jdtls, vim, and do
 
 #### Scenario: Renovate opens no PR for a mirrored tool
 - **WHEN** Renovate scans `home/.chezmoiexternal.toml`
-- **THEN** the vim, jdtls, and dos2unix pins receive no bump annotation and no Renovate PR
+- **THEN** the vim and dos2unix pins receive no bump annotation and no Renovate PR
 

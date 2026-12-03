@@ -79,24 +79,6 @@ echo "$RETIRED_PLUGINS" | while IFS='|' read -r id reason; do
     fi
 done
 
-log_section "install jdtls -- the Java LSP; pinned tarball here, scoop rolling release on Windows"
-JDTLS_DIR="$HOME/.local/share/jdtls"
-if ! command -v jdtls &>/dev/null && [ ! -f "$JDTLS_DIR/bin/jdtls" ]; then
-    JDTLS_VERSION="1.58.0-202602271700"
-    JDTLS_URL="https://download.eclipse.org/jdtls/snapshots/jdt-language-server-${JDTLS_VERSION}.tar.gz"
-    log_step "[jdtls] downloading ${JDTLS_VERSION}"
-    mkdir -p "$JDTLS_DIR"
-    if command -v curl &>/dev/null; then
-        curl -fsSL "$JDTLS_URL" | tar xz -C "$JDTLS_DIR"
-    elif command -v wget &>/dev/null; then
-        wget -qO- "$JDTLS_URL" | tar xz -C "$JDTLS_DIR"
-    else
-        log_warn "[jdtls] neither curl nor wget found; cannot download"
-    fi
-else
-    log_skip "[jdtls] already installed"
-fi
-
 log_section "drop the stale caches the retired plugins leave behind"
 PLUGIN_CACHE="$HOME/.claude/plugins/cache"
 # Unconditional, NOT gated on "did we just uninstall": uninstall clears
