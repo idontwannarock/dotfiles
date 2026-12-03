@@ -23,3 +23,18 @@ OpenSpec schema。反推補寫會讓這個目錄不再能假設「每一份都�
 
 現行的 corp-ssh 操作文件在 `docs/corp-ssh-setup.md` 與 `docs/corp-ssh-setup-windows.md`,
 兩者都連向這裡的 design 記錄。
+
+## 沒有現行 spec 的 capability
+
+15 個 capability 在這裡有 delta spec，但 `openspec/specs/` 沒有對應的現行 spec。這是刻意的：它們已退役、已搬走，或已改名。不要把它們當成遺漏補回。
+
+| capability | 原因 |
+|---|---|
+| `statusline-session-cost`、`statusline-block-timer`、`statusline-token-speed`、`statusline-ccusage-resolution`、`statusline-multi-cache` | 功能已從 statusline 移除，見 `2026-04-01-statusline-simplify-native-data` 與 #144。現行 spec 是 `statusline-native-data`。 |
+| `gpg-provisioning` | gpg 與 pass 已退役（#275）。 |
+| `corp-gitlab-access` | glab wrapper 已搬到 private workspace `dotfiles-shoalter`。 |
+| `sp-commands` | superpowers plugin 已移除，見 `2026-07-22-remove-superpowers-plugin`。 |
+| `project-context-doc` | 已在 `2026-07-31-move-project-context-out-of-openspec` 以 REMOVED 移除。內容改放 `context/`，現行 spec 是 `project-context`。 |
+| `arch-review` | 現行 spec 的名稱是 `review-architecture`。是否為改名未逐項核對。 |
+| `jetbrains-mcp-research`、`jetbrains-semantic-search` | 2026-02 的研究與 POC。`home/` 與 `docs/` 沒有對應實作。 |
+| `disappeared-ticket-detection`、`filter-based-query`、`yearly-member-issues` | 來自 `2026-04-01-team-status-saved-filters`。`worklog-team-status` skill 現行內容不含這些功能。 |
