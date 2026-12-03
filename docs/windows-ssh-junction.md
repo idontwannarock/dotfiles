@@ -78,7 +78,7 @@ symlink 需要提權——上游 README 寫明 "nvm-windows runs in an Admin she
 
 | 工具 | junction 用在哪 | 處置 |
 |---|---|---|
-| Scoop | 每個 app 的 `current` | 全部遷出（Wave 1–12） |
+| Scoop | 每個 app 的 `current` | 全部遷出 |
 | uv | `cpython-3.13` -> `cpython-3.13.13` 版本別名 | 關掉 trampolines，改 `.cmd` wrapper 直指真實目錄 |
 | fnm | `src/fs.rs` 在 Windows 用 `junction::create` | **不採用**，見 `.chezmoiexternal.toml` 的 nvm 註解 |
 | nvm-windows | `NVM_SYMLINK` 是 `mklink /D` symlink | 可用，這正是選它的原因 |

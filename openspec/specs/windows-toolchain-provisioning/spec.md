@@ -45,7 +45,7 @@
 
 ### Requirement: Runtime 安裝腳本不殘留已遷移工具的 Scoop 呼叫
 
-`run_once_install-01-runtimes.ps1.tmpl` MUST NOT 包含任何已遷移工具的 `Install-ScoopPackage` / `scoop install` 呼叫（涵蓋 go / python / rustup / maven / temurin，以及 Wave 7 漏清的 vim orphan），以免 HEAD 自我違反本 spec（沿用 Wave 5 lesson）。
+`run_once_install-01-runtimes.ps1.tmpl` MUST NOT 包含任何已遷移工具的 `Install-ScoopPackage` / `scoop install` 呼叫（涵蓋 go / python / rustup / maven / temurin，以及 vim 遷移（`scoop-external-wave7-vim`）漏清的 orphan），以免 HEAD 自我違反本 spec（沿用 docker 遷移 `scoop-external-wave5-docker` 的教訓）。
 
 #### Scenario: 腳本無殘留 scoop 安裝行
 - **WHEN** grep `run_once_install-01-runtimes.ps1.tmpl`
@@ -61,7 +61,7 @@ migration 完成後，所有已遷移工具 SHALL 在 Win32-OpenSSH session toke
 
 ### Requirement: Migration 冪等
 
-Wave 10 migration script SHALL 冪等：重複執行不報錯、不重複破壞已遷移狀態，並 guard 等待 external binary 先落地後才執行 scoop uninstall 與 env 接線。
+`run_once_after_migrate-scoop-wave10-toolchain.ps1.tmpl` SHALL 冪等：重複執行不報錯、不重複破壞已遷移狀態，並 guard 等待 external binary 先落地後才執行 scoop uninstall 與 env 接線。
 
 #### Scenario: 重跑不爆
 - **WHEN** migration script 連續執行兩次

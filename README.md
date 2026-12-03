@@ -234,7 +234,7 @@ URL 變動才重裝，並以 `Remove-Item -Force` 刪掉整個目錄再重建，
 
 | 平台 | 來源 |
 |------|------|
-| Windows | **`.chezmoiexternal.toml`**（GitHub Releases / 官方 CDN → `~/.local/bin`、`~/.local/opt`）。Scoop 已於 Wave 1–12 全面退場，安裝腳本不再呼叫它 |
+| Windows | **`.chezmoiexternal.toml`**（GitHub Releases / 官方 CDN → `~/.local/bin`、`~/.local/opt`）。Scoop 已全面退場，安裝腳本不再呼叫它 |
 | macOS | brew；JVM 工具鏈用 sdkman、Python 用 uv |
 | Linux/WSL | 一般工具用 apt；JVM 工具鏈用 sdkman、Python 用 uv；Go 用官方 tarball 裝到 `~/.local/go`（apt 版太舊不支援 GOTOOLCHAIN） |
 
@@ -248,16 +248,16 @@ URL 變動才重裝，並以 `Remove-Item -Force` 刪掉整個目錄再重建，
 
 **開發語言 / Runtime（install-01-runtimes）：**
 
-Windows 端此腳本已是**指標對照表，不安裝任何東西**——Wave 10 之後整條 toolchain 都由 `.chezmoiexternal.toml` 提供。
+Windows 端此腳本已是**指標對照表，不安裝任何東西**——整條 toolchain 都由 `.chezmoiexternal.toml` 提供。
 
 | 工具 | Unix 來源 | Windows 來源 |
 |------|-----------|--------------|
-| NVM + Node.js | 官方 curl installer | external（nvm-windows zip → `~/.local/opt/nvm`）+ Wave 9 migrate script |
+| NVM + Node.js | 官方 curl installer | external（nvm-windows zip → `~/.local/opt/nvm`）+ `run_once_install-01-nvm.ps1.tmpl` |
 | Vim | apt / brew | external → `~/.local/opt/vim` + `dot_local/bin/*.cmd` wrappers |
 | Go | Linux 官方 tarball → `~/.local/go`；macOS brew | external（go.dev zip）→ `~/.local/opt/go` |
-| Python | uv（3.13） | uv（3.11 + 3.13），由 Wave 10 migrate script 觸發 |
+| Python | uv（3.13） | uv（3.11 + 3.13），由 `run_once_after_migrate-scoop-wave10-toolchain.ps1.tmpl` 觸發 |
 | uv | 官方 installer | external |
-| Rustup | 官方 rustup-init | 官方 rustup-init（Wave 10 migrate script） |
+| Rustup | 官方 rustup-init | 官方 rustup-init（`run_once_after_migrate-scoop-wave10-toolchain.ps1.tmpl`） |
 | Maven 3 | sdkman | external → `~/.local/opt/maven` |
 | Temurin JDK 8, 11, 17, 21, 25 | sdkman | `run_install-00-opt-archives.ps1.tmpl` → `~/.local/opt/jdk-N` + `java{8,11,17,21,25}.cmd` |
 | Starship | Linux external（與 Windows 共用版本）；macOS brew | external |
