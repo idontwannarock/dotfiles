@@ -12,7 +12,7 @@ Space coordinates (cloudId / space key / spaceId / folder IDs / template IDs) li
 - ARCH/RUNBOOK split, cross-link pattern, section anatomy → `references/page-anatomy.md`
 - Page uniqueness + hub-update-is-mandatory → this file, steps 3 & 7
 
-What memory (if present) adds is only a **per-project page-ID cache and any project overrides** from prior work — a convenience, not a prerequisite. Read every `reference-*.md` / `feedback-*.md` in the project memory directory if it exists; expected files:
+What memory (if present) adds is only a **per-project page-ID cache and any project overrides** from prior work — a convenience, not a prerequisite. Read every `reference-*.md` / `feedback-*.md` in {{ .n.memDir }} if it exists; expected files:
 
 - `reference-bev-projects` — the team's project portfolio
 - `reference-<project>-docs` — per-project page ID registry from prior work in this space
@@ -35,7 +35,7 @@ Look at what the user wants to record. Categorize:
 
 **Decision: PAIR or single?**
 
-If the findings include BOTH technical content (how it works internally) AND operational content (how to maintain/change it), propose a PAIR — ARCH + RUNBOOK — via AskUserQuestion. Bundling them is the layering-violation failure mode.
+If the findings include BOTH technical content (how it works internally) AND operational content (how to maintain/change it), propose a PAIR — ARCH + RUNBOOK — via {{ .n.ask }}. Bundling them is the layering-violation failure mode.
 
 **General KB routes to a different index.** A `[KB]` that passes the KB litmus (reusable by any team, names no single project) is always a single page, and its step-7 index target is the **KB index page** (ID in `.local/space.md`) — not a project hub. Decide this here, at classify time, so step 7 doesn't get skipped for want of a hub. A project-specific KB (title carries the project, or the knowledge only holds for that service) stays with its project hub.
 
@@ -74,9 +74,9 @@ If a same-name page exists:
 
 Document the result before moving on.
 
-## Step 4 — Confirm title and depth via AskUserQuestion
+## Step 4 — Confirm title and depth via {{ .n.ask }}
 
-This is the LAST checkpoint before creating. Ask the user two questions in a single AskUserQuestion call:
+This is the LAST checkpoint before creating. Ask the user two questions {{ .n.askOne }}:
 
 1. **Title** — present 2-3 well-formed candidates following the `[TYPE][Project] Subject` grammar in `doc-taxonomy.md`: TYPE is ALL-CAPS from the closed vocabulary; `[Project]` is included for project-scoped types and OMITTED for general types (KB/GUIDELINE/SCHEDULE); Subject in zh-tw with English technical terms. Recommended option first, marked `(Recommended)`.
 2. **Content depth** — typical options:
@@ -153,7 +153,8 @@ For ARCH+RUNBOOK pair: add BOTH entries (ARCH under Architecture section, RUNBOO
 5. Update via `twg confluence content update <id> --snapshot-token <token> --format html --body-file <file> --ack-body-formats --version-message "<message>" --yes`, with the token from the `get` in step 1.
 
 After updating — either branch — re-read the index page to verify the entries are visible. Don't trust the update API silently — verify.
-
+{{/* axis: reader — whether this agent keeps a project memory index is a fact about its own environment */}}
+{{ if eq .n.tool "claude" -}}
 ## Step 8 — Record in memory
 
 Create a `reference-<topic>-doc.md` memory file capturing:
@@ -170,7 +171,21 @@ Create a `reference-<topic>-doc.md` memory file capturing:
 Add a one-line entry to `MEMORY.md` index.
 
 If during this session you uncovered a NEW convention or NEW failure mode worth preserving (not just a one-off page reference) → also create a `feedback-*.md` memory. Example: the existence of `feedback-project-hub-update.md` exists because Howard caught the assistant skipping step 7 once.
+{{ else -}}
+## Step 8 — Record in memory
 
+Create a `reference-<topic>-doc.md` memory file in {{ .n.memDir }} capturing:
+
+- Page title(s)
+- Page ID(s)
+- URL(s)
+- Parent folder for each
+- Brief subsystem description (what the doc covers, what it doesn't)
+- Any non-obvious facts learned during research that aren't in the doc itself
+- Pending TODOs left in the docs (e.g. owner names still `(待補)`)
+
+If during this session you uncovered a NEW convention or NEW failure mode worth preserving (not just a one-off page reference), also create a `feedback-*.md` memory in the same directory.
+{{ end }}
 ## Verification before declaring done
 
 Before reporting completion, verify:
@@ -178,7 +193,7 @@ Before reporting completion, verify:
 - [ ] Each created page is reachable via its URL
 - [ ] Cross-links between ARCH and RUNBOOK both render correctly (if pair)
 - [ ] The index now lists the new page(s) — open the project hub URL (or, for general KB, the KB index page (ID in `.local/space.md`)) and look
-- [ ] Memory file written and `MEMORY.md` updated
+- [ ] {{ .n.memCheck }}
 - [ ] No `(待補)` placeholders in the new pages OR they're explicitly called out for follow-up
 
 Report URLs of all new/updated pages to the user as part of the completion message.

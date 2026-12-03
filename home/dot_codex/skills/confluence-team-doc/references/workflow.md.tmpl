@@ -1,0 +1,10 @@
+{{- /* Codex name-map for the shared confluence-team-doc workflow reference (keep in step with SKILL.md.tmpl) */ -}}
+{{- $n := dict
+    "tool" "codex"
+    "ask" "a question in chat"
+    "askOne" "in one chat message, then wait for the answer"
+    "askTpl" "the question wording for each checkpoint"
+    "memDir" "`~/.codex/memories/<repo-slug>/`"
+    "memCheck" "Memory file written in `~/.codex/memories/<repo-slug>/`"
+    "regNote" "Per-project page-ID registries and any project-specific overrides are stored as `reference-*` / `feedback-*` memory files in `~/.codex/memories/<repo-slug>/`." -}}
+{{ template "skills/confluence-team-doc/workflow.md" (dict "n" $n) -}}
