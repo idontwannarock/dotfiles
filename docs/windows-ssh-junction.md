@@ -69,7 +69,7 @@ symlink 需要提權——上游 README 寫明 "nvm-windows runs in an Admin she
 在桌面上,非互動的 `chezmoi apply` 遇到 `nvm use` 會卡在無人回應的 UAC 提示。
 在 SSH session 下不會,因為那個 session 本來就是提權的。
 
-所以 nvm 相關的 apply,走 SSH 比走桌面可靠。`run_once_after_migrate-scoop-wave9-nvm.ps1.tmpl`
+所以 nvm 相關的 apply,走 SSH 比走桌面可靠。`run_once_install-01-nvm.ps1.tmpl`
 的 CAVEAT 註解已標明這一點。
 
 ## 對工具選型的意義

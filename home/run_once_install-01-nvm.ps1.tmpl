@@ -1,7 +1,12 @@
 {{- if eq .chezmoi.os "windows" -}}
-# chezmoi run_once_after_ script -- Wave 9 Scoop -> chezmoi-external migration (nvm-windows)
+# chezmoi run_once_ script -- Wave 9 Scoop -> chezmoi-external migration (nvm-windows)
 #
-# Runs after .chezmoiexternal.toml extracts nvm-noinstall.zip into ~/.local/opt/nvm/.
+# Runs after .chezmoiexternal.toml extracts nvm-noinstall.zip into ~/.local/opt/nvm/,
+# and before run_install-02-npm-tools: chezmoi runs scripts without a before_/after_
+# prefix in target-name order together with files, and `.local/...` sorts before
+# `install-01-nvm`, which sorts before `install-02-npm-tools`. That order gives
+# npm-tools a Node on a fresh machine. The script was run_once_after_migrate-scoop-wave9-nvm
+# until it moved here; run_once state is keyed by content hash, not name.
 # All steps are idempotent (gated on desired-state).
 #
 # Kept separate from run_once_after_migrate-scoop-cleanup.ps1.tmpl: the uninstall
