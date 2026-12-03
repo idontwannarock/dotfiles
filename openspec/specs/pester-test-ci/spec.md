@@ -1,7 +1,7 @@
 # pester-test-ci Specification
 
 ## Purpose
-規範 repo 內 PowerShell 腳本測試（`tests/*.Tests.ps1`）的 CI 契約：由 GitHub Actions 在 `windows-latest` 上以 Pester 5 執行、僅在針對 `main` 的 pull request 觸發、以 `paths` filter 限定於測試本身與被測腳本所在目錄，測試失敗即讓 workflow 變紅。
+規範 repo 內 PowerShell 腳本測試（`tests/*.Tests.ps1`）的 CI 契約：由 GitHub Actions 在 `windows-latest` 上以 Pester 6 執行、僅在針對 `main` 的 pull request 觸發、以 `paths` filter 限定於測試本身、被測腳本與 profile 片段所在目錄，測試失敗即讓 workflow 變紅。
 ## Requirements
 ### Requirement: Pester 測試由 GitHub Actions 在 Windows runner 上自動執行
 
