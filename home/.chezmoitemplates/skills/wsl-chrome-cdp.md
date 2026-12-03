@@ -44,7 +44,7 @@ the denial. Do not reset Chrome or the login based only on a shell permission er
 
 If the user wants to continue in a client whose shell is denied, a project-scoped
 Chrome DevTools MCP with `--browser-url=<confirmed-endpoint>` runs outside the
-shell; the setup is in `docs/claude-code.md`. Add it only with the user's agreement
+shell; the setup is in `docs/claude-mcp.md` of the dotfiles repo. Add it only with the user's agreement
 and remove it after.
 
 ## 2. Launch an independent Chrome only if needed

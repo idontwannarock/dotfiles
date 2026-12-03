@@ -116,7 +116,7 @@ log_section "unregister retired MCP servers so their removal converges on every 
 # No MCP server is registered at user scope any more: the cost of user scope is
 # per session, and Atlassian now goes through the twg CLI. Servers installed by
 # install-02 (chrome-devtools, agent-browser, codex) stay unregistered; each
-# repo opts in with `claude mcp add --scope project`. See docs/claude-code.md.
+# repo opts in with `claude mcp add --scope project`.
 
 # Retired MCP servers. Same convergence rule as the retired plugins above:
 # dropping the add line leaves the entry in ~/.claude.json on every machine that

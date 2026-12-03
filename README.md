@@ -298,7 +298,7 @@ Windows 端只裝 twg：其他舊有套件現在不是來自 external、就是�
 
 | 工具 | Unix 來源 |
 |------|-----------|
-| twg（Atlassian Teamwork Graph CLI） | 官方 installer → `~/.local/bin`（三個 OS 都裝；取代 Atlassian MCP，登入要自己跑 `twg login`，見 [docs/claude-code.md](docs/claude-code.md)） |
+| twg（Atlassian Teamwork Graph CLI） | 官方 installer → `~/.local/bin`（三個 OS 都裝；取代 Atlassian MCP，登入要自己跑 `twg login`，見 [docs/claude-mcp.md](docs/claude-mcp.md)） |
 | 一般 CLI 工具 | brew（macOS）/ apt（Linux） |
 | libpq（psql） | brew，keg-only 故 force-link |
 | golangci-lint | 官方 installer → `~/.local/bin`（不在 apt） |
@@ -384,7 +384,9 @@ dotfiles/
 | [Agent 在 worktree 裡工作](docs/agent-worktree.md) | 三個 agent 各自怎麼把 session 搬進 worktree，以及誰搬不了 |
 | [Bash](docs/bash.md) | Bash 設定、worklogs、Windows Terminal 整合 |
 | [Claude agents 目錄](docs/claude-agents.md) | `exact_agents/` 的維護規則，以及為什麼只留一個 agent |
-| [Claude Code](docs/claude-code.md) | Claude Code 設定、plugins、MCP 成本與 scope、模型與 effort |
+| [Claude Code](docs/claude-code.md) | Claude Code 設定、plugins、目錄結構、UI 偏好 |
+| [Claude Code：MCP server](docs/claude-mcp.md) | MCP 成本、scope，哪些 server 不放 user scope |
+| [Claude Code：模型與 effort](docs/claude-model-effort.md) | 主 session、subagent、advisor 的模型分工，effort 的全域與 repo 設定 |
 | [Claude Code：context 用量](docs/claude-context-budget.md) | Skill description 預算與 system prompt 佔用的量測與精簡 |
 | [Claude Code：handoff 與 memory](docs/claude-handoff-memory.md) | `handoff`／`pickup` 的組件與資料流、`MEMORY.md` 索引提醒 |
 | [Claude Code：review 流程](docs/claude-review.md) | `code:review-*` 與 `/code:review-architecture` 的檔案方位與實跑經驗 |
