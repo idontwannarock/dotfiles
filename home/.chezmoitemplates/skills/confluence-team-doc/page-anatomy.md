@@ -179,13 +179,17 @@ Top panel-info — maintenance rules
   - link bullet per page, one line each
   - a short trailing clause when the title alone doesn't say what's inside
 
+<h2> 其他               (KB with no [Topic] bracket: `[KB] Subject`)
+  - link bullet per page, same layout as a topic section
+
 <h2> 未分類 / 待整理  (trailing panel-note)
   Pages under folder 08 not yet classified or renamed to the grammar — the migration
   backlog, visible rather than silently lost.
 ```
 
 Notes:
-- One `<h2>` per `[Topic]` bracket, nothing else — the heading text matches the bracket verbatim
-  so the mapping stays mechanical (workflow step 7b relies on this).
+- One `<h2>` per `[Topic]` bracket, plus `其他` for KB with no `[Topic]` bracket, plus the trailing
+  backlog section — the heading text matches the bracket verbatim so the mapping stays mechanical
+  (workflow step 7b relies on this). `其他` is not the backlog: its pages already follow the grammar.
 - Keep bullets to a link plus at most one clause. Anything longer belongs in the KB page itself.
 - Don't create a `<h2>` speculatively; add it when the first page of that topic lands.

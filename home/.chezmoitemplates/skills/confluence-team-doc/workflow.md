@@ -148,6 +148,7 @@ For ARCH+RUNBOOK pair: add BOTH entries (ARCH under Architecture section, RUNBOO
 
 1. Read the KB index page (ID in `.local/space.md`) (`🧠 Knowledge Base 索引`).
 2. Find the `<h2>` matching the page's `[Topic]` bracket — the bracket IS the grouping key (see `doc-taxonomy.md`). `[KB][LiveKit] ICE/STUN 機制` goes under the `LiveKit` `<h2>`.
+   A page with no `[Topic]` bracket (`[KB] Subject`) goes under the `其他` `<h2>`.
 3. If no `<h2>` for that `[Topic]` exists yet, **add one** — don't drop the entry into an unrelated section, and don't skip.
 4. Add the page as a link bullet under that `<h2>`. Layout per `page-anatomy.md` §9.
 5. Update via `twg confluence content update <id> --snapshot-token <token> --format html --body-file <file> --ack-body-formats --version-message "<message>" --yes`, with the token from the `get` in step 1.

@@ -49,7 +49,7 @@ Two rules that stop drift:
 - **[KB] topic scope** — KB omits *our* project, but MAY carry a `[Topic]` bracket naming the
   **third-party technology or domain** the knowledge is about: `[KB][LiveKit] ICE/STUN 機制`. The
   bracket is a grouping tag for the technology, not our service — the KB litmus (reusable by any
-  team) must still hold. General KB with no natural topic stays `[KB] Subject`.
+  team) must still hold. General KB with no natural topic stays `[KB] Subject`; on the KB index page it goes under the `其他` `<h2>`.
   `[KB] <OurProject>` is **always wrong** — it is a category error, not a naming slip. The space
   had two `[KB] <project>` pages holding report specs and service design; both were
   reclassified to `[ARCH]` on 2026-08-11. If a page under a `[KB]` heading states a fact
