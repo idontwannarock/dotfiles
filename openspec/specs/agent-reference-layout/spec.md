@@ -28,7 +28,7 @@
 
 - **WHEN** `chezmoi apply` 渲染 `~/.claude/skills/finish-branch/SKILL.md` 與 `~/.codex/skills/finish-branch/SKILL.md`
 - **THEN** 兩者都以 `~/.agent/reference/git-worktree-hazards.md` 的絕對路徑指向 reference
-- **AND** 該指標僅在共用 body `home/.chezmoitemplates/skills/finish-branch.md` 維護一份
+- **AND** 內文中的指標僅在共用 body `home/.chezmoitemplates/skills/finish-branch.md` 維護一份；兩個 wrapper 的 `description` 另含同一路徑
 
 #### Scenario: skill 內的 reference 連結指向新路徑
 

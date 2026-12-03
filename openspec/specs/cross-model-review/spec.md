@@ -74,7 +74,7 @@ body SHALL NOT 寫死對造的 agent kind。派工時 SHALL 選擇一個 kind �
 
 kind-specific 的啟動參數與結束指令 SHALL 外置於 tool-neutral 的 reference(`~/.agent/reference/cross-model-counterparts.md`),body SHALL 僅保留演算法並於執行時查表。body SHALL NOT 內含任何 kind 專屬的旗標或指令字串。
 
-啟動時 SHALL 依該表預授權,使 findings 目錄可寫而 repo 維持唯讀。唯讀邊界 SHALL 由 sandbox/權限旗標施加,SHALL NOT 僅以 prompt 措辭表達。
+啟動時 SHALL 依該表預授權,使 findings 目錄可寫。預授權 SHALL NOT 被視為 repo 唯讀的保證:沒有任何受測的 agent 種類能做到「某子目錄可寫、其餘唯讀」,因此對 repo 的保護是**偵測而非預防**,SHALL 以派工前後的工作樹比對偵測寫入(見「工作樹以偵測而非預防把關」)。
 
 理由:協定要求對造做的唯一一次寫入,正是預設沙箱最可能攔下的動作;而攔下的形式是核准對話框,即 `blocked`,亦即失敗。未預授權時,成功路徑對有沙箱的對造是系統性走不通的。
 

@@ -39,11 +39,6 @@ registry 的列 SHALL 只增不減：既有列 SHALL NOT 因流程結束、分�
 - **WHEN** 使用者對該 repo 的團隊文件目標做出答覆
 - **THEN** Claude SHALL 將答覆寫入該 repo 的 `Doc Target` 欄（hub 頁的 URL/page ID，或 `none`）
 
-#### Scenario: 同一 repo 的產物必須落在同一處
-- **WHEN** 同一個 repo 被以不同形式的 key 記錄（裸 repo 名、缺前導字元的 slug、或任何非正典 slug）
-- **THEN** 此 SHALL 視為缺陷而非風格差異——同一 repo 的 agent 產物會落在互相看不見的目錄，且失敗為靜默（寫得出、讀得到，只是讀不到其他寫入者的那些）
-- **AND** 發現時 SHALL 將產物合併回正典 slug 對應的目錄，並修正 registry 的 `Repo` 欄
-
 #### Scenario: 推導算式不得出現在此 spec
 - **WHEN** 任何 requirement 或 scenario 需要提及正典 slug 如何推導
 - **THEN** 該處 SHALL 指向 `~/.agent/reference/repo-identity.md`

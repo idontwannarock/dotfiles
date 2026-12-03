@@ -64,7 +64,7 @@ OpenSpec 流程需要隔離時 SHALL 依 `~/.agent/reference/dev-workflow-isolat
 
 #### Scenario: Review 發現需要修正
 - **WHEN** code review 結果需要修正
-- **THEN** Claude SHALL 根據問題複雜度建議流程規模(小型或大型),使用者確認後在同一工作區從 openspec-new-change 開始新一輪 change
+- **THEN** Claude SHALL 與使用者確認修正範圍,確認後在同一工作區從 openspec-new-change 開始新一輪 change
 
 #### Scenario: 跨模型分歧項的處置
 - **WHEN** 跨模型 review 產出分歧項(僅單造提出且對造未表態)
@@ -87,7 +87,7 @@ OpenSpec 流程中的 Git 操作 SHALL 遵循定義的整合行為，包含同�
 
 #### Scenario: 清理分支
 - **WHEN** merge 完成後
-- **THEN** Claude SHALL 自動建議清理 upstream 已消失的本地分支與 worktree
+- **THEN** Claude SHALL 自動建議清理 upstream 已消失的本地分支
 
 ### Requirement: 團隊文件記錄步驟
 兩個核心流程 SHALL 在 review 迴圈收斂之後、`finish-branch` 之前，套用一條判準決定本次 change 是否應寫入團隊文件；判定為是時 SHALL 交由 `confluence-team-doc` 執行。此步驟 SHALL NOT 阻斷流程——任何退化、跳過或使用者否決，SHALL 一律以繼續執行 `finish-branch` 收場。
@@ -162,13 +162,6 @@ OpenSpec 流程中的 Git 操作 SHALL 遵循定義的整合行為，包含同�
 - **THEN** 能力敘述 SHALL 排在執行指令之前
 - **AND** SHALL NOT 讓渲染後的順序變成先下達指令、後才否定其可行性
 
-### Requirement: 文件語言為中文
-全域 CLAUDE.md 的內容 SHALL 以中文撰寫。
-
-#### Scenario: 語言一致性
-- **WHEN** 安裝腳本將 CLAUDE.md 部署到 ~/.claude/
-- **THEN** 使用者看到的全域指令 SHALL 為中文
-
 ### Requirement: Bug 任務進入點
 收到修 bug 或效能退化任務時,Claude SHALL 先以 `diagnose` 完成根因診斷,再進入流程選擇;診斷出的根因 SHALL 成為該 change proposal.md 的 `## Why` 依據。
 
@@ -182,4 +175,11 @@ OpenSpec 流程中的 Git 操作 SHALL 遵循定義的整合行為，包含同�
 #### Scenario: 產出 tasks.md
 - **WHEN** openspec-continue-change 產出 tasks.md
 - **THEN** task 切分 SHALL 符合上述慣例,SHALL NOT 按層橫切
+
+### Requirement: 文件語言為英文
+全域 CLAUDE.md 的內容 SHALL 以英文撰寫。
+
+#### Scenario: 語言一致性
+- **WHEN** 安裝腳本將 CLAUDE.md 部署到 ~/.claude/
+- **THEN** 使用者看到的全域指令 SHALL 為英文
 

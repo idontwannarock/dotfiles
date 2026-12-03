@@ -6,7 +6,7 @@ Define safe connection setup, driver selection, verification, and teardown for a
 ## Requirements
 ### Requirement: Separate connection setup from driver selection
 
-The skill SHALL use `playwright-cli` attached over CDP as the default browser driver. It SHALL NOT start a new profile to control the browser. It SHALL select and confirm the intended tab before it reads or acts. It SHALL end control with `detach` and SHALL NOT close, kill, or clear data of the attached browser.
+The skill SHALL use `playwright-cli` attached over CDP as the default browser driver. To get a browser, it SHALL reuse a running independent Chrome if there is one; otherwise it SHALL start one with its own profile. It SHALL NOT use the user's main browser profile. It SHALL select and confirm the intended tab before it reads or acts. It SHALL end control with `detach`. It SHALL stop a Chrome only when the task started it, by its recorded PID, and no other task uses it. It SHALL NOT run `close`, `close-all`, `kill-all`, or `delete-data` on an attached session.
 
 #### Scenario: Authenticated Windows Chrome is already running
 - **WHEN** `playwright-cli` can attach to the intended Chrome endpoint
@@ -14,11 +14,11 @@ The skill SHALL use `playwright-cli` attached over CDP as the default browser dr
 
 #### Scenario: Task ends
 - **WHEN** the agent no longer needs browser control
-- **THEN** it runs `detach` and leaves Chrome and its login intact
+- **THEN** it runs `detach`; if the task started the Chrome and no other task uses it, it stops that Chrome by its recorded PID; otherwise, or on an explicit leave-open request, it leaves Chrome and its login intact
 
 ### Requirement: Diagnose execution boundaries separately
 
-The skill SHALL distinguish Windows browser availability, ordinary WSL connectivity, agent-shell restrictions, and `playwright-cli` connectivity.
+The skill SHALL distinguish a permission error in the agent shell from a broken Chrome or machine.
 
 #### Scenario: Agent shell is restricted
 - **WHEN** the agent shell reports a permission error but the user's WSL terminal reaches Chrome
@@ -69,3 +69,4 @@ The skill body SHALL contain only environment-independent steps. Commands that d
 #### Scenario: Unverified environment
 - **WHEN** the agent runs in an environment with no reference file
 - **THEN** it stops and tells the user instead of guessing commands
+

@@ -14,9 +14,9 @@ The skill body is model-neutral by design: it knows the *algorithm* (start, prom
 
 The protocol asks the counterpart to do exactly one write -- its findings file -- while touching nothing else. Under a default sandbox that single write is the one action most likely to raise an approval prompt, and an approval prompt registers as `blocked`, which the skill treats as a failed run. Left unaddressed, the one required write is the one that systematically fails.
 
-Pre-authorizing at launch removes the prompt without widening what the counterpart can do: the repository stays read-only, and only the findings directory becomes writable.
+Pre-authorizing at launch removes the prompt. It does not make the repository read-only: no tested kind can do that (see below). The launch arguments confine writes to the repository, and the findings directory is the one write the protocol requires. The skill's Step 6 comparison detects any other change to the repository.
 
-Note the asymmetry: `--add-dir` widens, it does not narrow. The read-only boundary on the repo itself must come from the sandbox/permission flags in the same row, not from the wording of the prompt. Prompt wording is an instruction; the sandbox is an enforcement.
+Note the asymmetry: `--add-dir` widens, it does not narrow. Sandbox flags can confine writes to the repository, but they cannot make the repository read-only. Prompt wording is an instruction; the sandbox is an enforcement. Only the before/after comparison detects a write to the repo.
 
 ## The working directory is the writable root -- and it is the repo
 

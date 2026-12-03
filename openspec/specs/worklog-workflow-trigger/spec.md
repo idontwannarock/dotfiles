@@ -2,9 +2,7 @@
 
 ## Purpose
 規範 worklog 觸發行為:`createnewlog` 觸發 GitHub workflow(非本地操作)、不依賴環境變數/CWD、repo 名稱 hardcode、失敗即報錯退出、跨平台一致。
-
 ## Requirements
-
 ### Requirement: createnewlog 觸發 GitHub workflow 而非本地操作
 `createnewlog` SHALL 在 PowerShell 與 POSIX shell（bash/zsh）下皆以**函式**形式定義（不是 alias），行為為觸發遠端 `create-daily.yml` GitHub Actions workflow 並等待其完成，不執行任何本地 git 操作。
 
@@ -14,7 +12,7 @@
 
 #### Scenario: 等待 workflow run 完成
 - **WHEN** workflow 已觸發
-- **THEN** 函式透過 `gh -R idontwannarock/worklogs run list --workflow=create-daily.yml --limit=1 --json databaseId --jq '.[0].databaseId'` 取得剛觸發的 run ID，接著執行 `gh -R idontwannarock/worklogs run watch <id> --exit-status` 阻塞直到 run 完成
+- **THEN** 函式在觸發前先以 `gh -R idontwannarock/worklogs run list --workflow=create-daily.yml --limit=1 --json databaseId --jq '.[0].databaseId'` 記下目前最新的 run ID；觸發後每秒以同一查詢輪詢，最多 10 秒，取第一個與記下者不同的 ID；取得後執行 `gh -R idontwannarock/worklogs run watch <id> --exit-status` 阻塞直到 run 完成
 
 #### Scenario: 完成後不做本地 checkout
 - **WHEN** workflow run 成功完成
@@ -39,15 +37,15 @@
 - **THEN** 必須直接編輯 `Documents/exact__shared-profile.d/10-aliases.ps1` 與 `.chezmoitemplates/shell-common/base` 內的 hardcode 字串
 
 ### Requirement: 觸發失敗時報錯並退出
-`createnewlog` SHALL 在 `gh workflow run`、`gh run list`、或 `gh run watch` 任一步驟失敗時，印出可辨識的錯誤訊息並以非零狀態碼退出（函式 return 非零；PowerShell 以 `Write-Error` + `return` 表達）。
+`createnewlog` SHALL 在 `gh workflow run`、`gh run list`、或 `gh run watch` 任一步驟失敗時，印出可辨識的錯誤訊息並以非零狀態碼退出（函式 return 非零；PowerShell 以 `[Console]::Error.WriteLine` 印出訊息、設定 `$global:LASTEXITCODE = 1` 後 `return` 表達，不用 `Write-Error`，因其在 caller 設 `$ErrorActionPreference = 'Stop'` 時會變成 terminating error）。
 
 #### Scenario: gh workflow run 失敗
 - **WHEN** `gh workflow run` 返回非零 exit code（例如未登入、repo 不存在）
 - **THEN** 函式印出錯誤訊息並立即退出，不繼續後續步驟
 
 #### Scenario: 找不到 run ID
-- **WHEN** `gh run list` 成功但 JSON 查詢結果為空
-- **THEN** 函式印出「錯誤：找不到 workflow run」並退出非零
+- **WHEN** 輪詢 10 秒後仍無與觸發前記下者不同的 run ID
+- **THEN** 函式印出「error: 找不到 workflow run（輪詢 10 秒仍未出現新 run），請到 GitHub Actions 頁面確認」並退出非零
 
 #### Scenario: run watch 失敗
 - **WHEN** `gh run watch --exit-status` 返回非零（run 失敗或被取消）
@@ -70,3 +68,4 @@ PowerShell 版本與 POSIX shell 版本的 `createnewlog` SHALL 有等價的可�
 #### Scenario: PS 與 bash 行為對照
 - **WHEN** 分別在 Windows PowerShell 7 與 Linux bash 執行 `createnewlog`
 - **THEN** 兩者都 (a) 觸發 `gh -R idontwannarock/worklogs workflow run create-daily.yml`, (b) 取得 run ID, (c) 執行 `gh run watch`, (d) 全部成功則退出 0，任一步驟失敗則退出非零
+

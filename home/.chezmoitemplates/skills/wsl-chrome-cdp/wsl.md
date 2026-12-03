@@ -103,3 +103,14 @@ Run the inspect command again. It must show no 9222 forward and no `WSL-CDP-*` r
   attached to Chrome 155 on `localhost:9222` with no forward. `goto`, `tab-list`,
   `--raw snapshot`, `click`, and `--raw eval` with a same-origin `fetch` worked.
   The full reset removed 1 forward on `0.0.0.0` and 3 duplicate `WSL-CDP-9222` rules.
+- An earlier local WSLg session had an unresponsive X server. WSL supports GUI
+  applications; missing `DISPLAY` in an agent shell does not establish a Windows
+  Chrome limitation. Do not recommend `wsl --shutdown` casually: it stops WSL sessions.
+- 2026-09-29: Chrome 154 listened on `::1`. 2026-10-27: Chrome 155 with a fresh
+  profile listened on `127.0.0.1`. Check the listener; do not assume the address.
+- 2026-10-27: `playwright-cli` 0.1.22 attached to an authenticated Chrome 155. An
+  in-page `fetch` returned Grafana `/api/datasources` and a Prometheus query
+  through `/api/datasources/proxy/1/`.
+- 2026-10-27: a `click` on a background Chrome window timed out while waiting for
+  the element to be stable. The same click worked after a relaunch with the three
+  `--disable-*` flags in step 2 of the skill body.

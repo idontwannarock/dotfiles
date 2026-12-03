@@ -84,7 +84,7 @@
 
 #### Scenario: finish-branch 選項行為
 - **WHEN** 使用者選擇 Keep 或 Push + PR(PR 尚未 merge)
-- **THEN** `finish-branch` SHALL 保留 worktree 與 branch,SHALL NOT 移除 active_workflows row(僅更新 status/step)
+- **THEN** `finish-branch` SHALL 保留 worktree 與 branch,SHALL NOT 讀寫 `active_workflows.md`(該檔的列由呼叫它的流程擁有,見 `workflow-concurrency`)
 
 #### Scenario: finish-branch 失敗中止
 - **WHEN** merge/rebase 序列中任一命令失敗(含 `--ff-only` 失敗)
@@ -96,7 +96,7 @@
 
 #### Scenario: Push + PR 的 PR 合併後收尾
 - **WHEN** 使用者選擇 Push + PR 且該 PR 已 merge
-- **THEN** `finish-branch` SHALL 先同步 base,並確認 branch 的樹狀內容已完整落在 base 上,確認後才處置 branch/worktree 並移除 active_workflows row
+- **THEN** `finish-branch` SHALL 先同步 base,並確認 branch 的樹狀內容已完整落在 base 上,確認後才處置 branch/worktree;`active_workflows.md` 的列由呼叫它的流程移除(見 `workflow-concurrency`)
 - **AND** SHALL NOT 以 `git branch -d` 的祖先關係檢查作為該判準;squash 與 rebase merge 會改寫 commit,使該檢查對已合併與未合併的 branch 給出相同結果
 - **AND** 該內容比對 SHALL 限縮於 branch 自身變更過的路徑;未限縮的全樹比對會在 base 於 PR 開啟期間前進時誤報,而 base 前進屬正常情形
 

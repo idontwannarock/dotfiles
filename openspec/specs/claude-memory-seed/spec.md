@@ -151,7 +151,7 @@ symlink 或尾斜線時永遠不相等而靜默失效;此舉亦使 macOS 的 `/t
 ### Requirement: apply 在任何情況下 SHALL exit 0
 
 `claude-memory-seed apply` SHALL 以 exit code 0 結束,無論寫入是否成功。寫入失敗
-(目標唯讀、磁碟已滿、權限不足、`jq` 缺席或失敗)SHALL 以 stderr 訊息呈現,SHALL NOT 反映在
+(目標唯讀、磁碟已滿、權限不足、`jq` 失敗)SHALL 以 stderr 訊息呈現,SHALL NOT 反映在
 退出碼上。
 
 此不變量 SHALL 由 script 自身保證,而非依賴呼叫端包裝:呼叫端有兩處(Claude `SessionStart`
@@ -202,8 +202,7 @@ Claude 額外把 `_` 轉為 `-`,如 `cashback_api` → `cashback-api`)。改為 
 比對,取第一個 `memory/` 非空的命中者,並將實際採用的來源印至 stderr。
 `~/.claude/projects/` 不存在時 SHALL 安靜略過該來源。
 
-遷移 SHALL 只搬 `memory/`,不動同層 transcripts。當目標**已有內容**時 SHALL NOT 搬移或覆蓋,
-僅印警告。`jq` 不可用時 SHALL 安靜 no-op。
+遷移 SHALL 只搬 `memory/`,不動同層 transcripts。當目標**已有內容**時 SHALL NOT 搬移或覆蓋。`jq` 不可用時 SHALL 安靜 no-op。
 
 寫入 `autoMemoryDirectory` 的覆寫政策:現值**缺**、或現值開頭為受管根(`~/.agent/memory/`、
 `~/.claude/memory/` 或 `~/.claude/projects/`)→ SHALL 寫入 canonical 目標(含把舊 basename 值
