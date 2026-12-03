@@ -1,7 +1,7 @@
 # rust-toolchain-management Specification
 
 ## Purpose
-TBD - created by archiving change manage-rust-toolchain. Update Purpose after archive.
+規範 `chezmoi apply` 對 Rust stable toolchain 的追蹤與更新:沒有 rustup 的機器無害跳過,更新失敗不中斷 apply。
 ## Requirements
 ### Requirement: chezmoi apply 持續追蹤並更新 Rust stable toolchain
 

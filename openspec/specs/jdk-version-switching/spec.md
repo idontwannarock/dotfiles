@@ -1,7 +1,7 @@
 # jdk-version-switching Specification
 
 ## Purpose
-TBD - created by archiving change toolchain-off-scoop. Update Purpose after archive.
+規範 Windows 上 JDK 的版本切換:預設 `java`/`javac` 跟隨 `JAVA_HOME`(SSH 下也可用)、各版本 `.cmd` alias 供手動取用、`use-java` 切換預設 JDK。
 ## Requirements
 ### Requirement: 預設 java/javac 跟隨 JAVA_HOME（SSH-safe wrapper）
 

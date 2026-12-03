@@ -1,7 +1,7 @@
 # windows-toolchain-provisioning Specification
 
 ## Purpose
-TBD - created by archiving change toolchain-off-scoop. Update Purpose after archive.
+規範 Windows toolchain 不經由 Scoop 的提供方式:Go、Python(uv)、Rust(rustup)、JDK 與 Maven 的來源,遷移冪等,已遷移工具在 SSH session 下可解析,以及 git 與 git-bash 不依賴 Scoop。
 ## Requirements
 ### Requirement: Go 安裝不經由 Scoop
 

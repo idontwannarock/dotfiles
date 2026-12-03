@@ -29,7 +29,3 @@ description: "openspec/specs/ 下的 capability 依什麼邊界分組,以及某�
 **記憶 / 本機檔案** — 跨 session 的 auto-memory 播種、被 gitignore 的本機檔案備份與還原。判準是「這是刻意不進 git、但要跨 branch/worktree/session 存活的狀態」。
 
 **上手** — fresh machine 從零到可用的文件化路徑。判準是「新機器或新讀者的入口」。
-
-## 讀 spec 時的注意事項
-
-部分 spec 的 `## Purpose` 仍是 archive 時留下的 `TBD` 佔位;它們的真正意圖要看 requirement 內文,別引用佔位行。

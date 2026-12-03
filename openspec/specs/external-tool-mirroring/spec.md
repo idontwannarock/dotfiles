@@ -1,7 +1,7 @@
 # external-tool-mirroring Specification
 
 ## Purpose
-TBD - created by archiving change add-renovate-mirror-externals. Update Purpose after archive.
+規範上游發布形式雜亂的工具如何經 mirror workflow 重新打包成 chezmoi 可用的 release asset:自動偵測上游版本、重新封裝、記錄來源,並以可審閱的 PR 升版,不自動套用。
 ## Requirements
 ### Requirement: A mirror workflow re-hosts the messy-upstream tools
 The repository SHALL contain a GitHub Actions workflow `.github/workflows/mirror-externals.yml` that handles the tools Renovate cannot track directly. These three — vim, jdtls, dos2unix — SHALL be re-hosted to this repo's own GitHub Releases. The workflow SHALL run on a weekly schedule and SHALL also be manually triggerable via `workflow_dispatch`. Each tool SHALL be handled by an independent job so that one tool's failure does not block the others.

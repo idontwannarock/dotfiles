@@ -1,7 +1,7 @@
 # repo-workflow-switching Specification
 
 ## Purpose
-TBD - created by archiving change add-switch-repo-workflow-skill. Update Purpose after archive.
+規範 `switch-repo-workflow` skill 的內容:讓單一 repo 使用不同開發流程所需的設定分層規則、`skillOverrides` 蓋不到的範圍、兩個設定無法涵蓋的陷阱,以及在全新 session 驗證的步驟。
 ## Requirements
 ### Requirement: A user-level skill covers switching a repo's development workflow
 
