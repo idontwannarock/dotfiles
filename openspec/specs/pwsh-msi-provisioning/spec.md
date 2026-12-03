@@ -5,12 +5,12 @@
 ## Requirements
 ### Requirement: 偵測 Store/MSIX pwsh 並警告（不自動修復）
 
-系統 SHALL 在 Windows 的 `chezmoi apply` 期間，以一支 Windows-only run script 偵測當前 pwsh 是否為 Store/MSIX build —— 判斷依據為「執行中的 pwsh `$PSHOME` 路徑含 `WindowsApps`」或「`Get-AppxPackage Microsoft.PowerShell` 存在」。偵測為 MSIX 時 SHALL 以 `Write-Warning` 印出切換到 MSI 的修復指引（指向 helper），且 MUST NOT 自動執行任何 Appx 移除或 MSI 安裝。偵測非 MSIX 時 SHALL 靜默通過。非 Windows SHALL 不執行此偵測。
+系統 SHALL 在 Windows 的 `chezmoi apply` 期間，以一支 Windows-only run script 偵測當前 pwsh 是否為 Store/MSIX build —— 判斷依據為「執行中的 pwsh `$PSHOME` 路徑含 `WindowsApps`」或「`Get-AppxPackage Microsoft.PowerShell` 存在」。偵測為 MSIX 時 SHALL 以 `Log-Warn` 印出切換到 MSI 的修復指引（指向 helper），且 MUST NOT 自動執行任何 Appx 移除或 MSI 安裝。偵測非 MSIX 時 SHALL 靜默通過。非 Windows SHALL 不執行此偵測。
 
 #### Scenario: MSIX 機器在 apply 時收到警告
 
 - **WHEN** 機器上的 pwsh 為 Store/MSIX build，執行 `chezmoi apply`
-- **THEN** 出現指向 `switch-pwsh-to-msi.ps1` 的 `Write-Warning`，且未移除或安裝任何套件
+- **THEN** 出現指向 `switch-pwsh-to-msi.ps1` 的 `Log-Warn`，且未移除或安裝任何套件
 
 #### Scenario: MSI 機器 apply 時無警告
 
@@ -24,7 +24,7 @@
 
 ### Requirement: 提供使用者手動提權執行的 MSI 切換 helper
 
-系統 SHALL 透過 chezmoi 部署一支 helper 到 `~/.local/bin/switch-pwsh-to-msi.ps1`（Windows-only），供使用者以系統管理員手動執行。該 helper SHALL：(1) 未提權時中止並提示需以 admin 執行；(2) 從 GitHub PowerShell releases 取得 MSI：在所有穩定版（非 prerelease、非 draft）中，選出「含 `PowerShell-<ver>-win-x64.msi` asset」且版本號最高的 release，並下載該 MSI；(3) 驗證下載 MSI 的 Authenticode 簽章為有效且簽署者為 Microsoft；(4) 以 `msiexec /i ... /qn` 安裝；(5) 移除 per-user 與 provisioned 的 `Microsoft.PowerShell` MSIX；(6) 驗證 `C:\Program Files\PowerShell\7\pwsh.exe` 存在。任一關鍵步驟失敗 SHALL 明確報錯而非靜默繼續。當選到的版本低於最新穩定版時，helper SHALL 印出說明：最新穩定版沒有 MSI，所以改裝所選版本。若沒有任何穩定版含 MSI，helper SHALL 在移除任何 MSIX 之前中止並報錯。
+系統 SHALL 透過 chezmoi 部署一支 helper 到 `~/.local/bin/switch-pwsh-to-msi.ps1`（Windows-only），供使用者以系統管理員手動執行。該 helper SHALL：(1) 未提權時中止並提示需以 admin 執行；(2) 從 GitHub PowerShell releases 取得 MSI：在所有穩定版（非 prerelease、非 draft）中，選出「含 `PowerShell-<ver>-win-x64.msi` asset」且版本號最高的 release，並下載該 MSI；(3) 驗證下載 MSI 的 Authenticode 簽章為有效且簽署者為 Microsoft；(4) 以 `msiexec /i ... /qn` 安裝；(5) 移除 per-user 與 provisioned 的 `Microsoft.PowerShell` MSIX；(6) 驗證 `C:\Program Files\PowerShell\7\pwsh.exe` 存在。下載、簽章驗證與安裝任一步失敗 SHALL 明確報錯而非靜默繼續。移除 MSIX 屬 best-effort：移除步驟的錯誤不中止 helper。最後的驗證步驟確認 MSI 版 pwsh 存在，不確認 MSIX 已移除。當選到的版本低於最新穩定版時，helper SHALL 印出說明：最新穩定版沒有 MSI，所以改裝所選版本。若沒有任何穩定版含 MSI，helper SHALL 在移除任何 MSIX 之前中止並報錯。
 
 #### Scenario: 提權執行完成切換
 

@@ -3,15 +3,15 @@
 定義如何讓 [Renovate](https://docs.renovatebot.com/) 自動追蹤 `home/.chezmoiexternal.toml` 裡釘住版本的第三方 CLI 工具:用行內 `# renovate:` 註解 + 一個 custom regex manager,讓 Renovate 偵測上游新版並開 PR(人工 review + `chezmoi apply` 才生效)。上游偵測或落地版面太雜的工具(ffmpeg / dos2unix / vim)明確延後到 mirror 階段;自建的 statusline / passgen 不追蹤。
 ## Requirements
 ### Requirement: Renovate config detects external version pins
-The repository SHALL contain a root `renovate.json` with a custom regex manager that targets `home/.chezmoiexternal.toml` and extracts the current version from each annotated pin. The config SHALL pass `renovate-config-validator`.
+The repository SHALL contain a root `renovate.json` with a custom regex manager that targets `home/.chezmoiexternal.toml` and `home/run_install-00-opt-archives.ps1.tmpl` and extracts the current version from each annotated pin. The config SHALL pass `renovate-config-validator`.
 
 #### Scenario: Config validates
 - **WHEN** `npx --yes renovate-config-validator` runs against `renovate.json`
 - **THEN** it reports the config as valid with no errors
 
-#### Scenario: Manager scopes only the externals file
+#### Scenario: Manager scopes only the two pin files
 - **WHEN** Renovate evaluates its custom manager `managerFilePatterns`
-- **THEN** the pattern matches `home/.chezmoiexternal.toml` and no other file
+- **THEN** the pattern matches `home/.chezmoiexternal.toml` and `home/run_install-00-opt-archives.ps1.tmpl`, and no other file
 
 ### Requirement: Auto-bumpable pins carry datasource annotations
 Every Tier A and Tier B version pin in `home/.chezmoiexternal.toml` SHALL be preceded by an inline `# renovate: datasource=… depName=…` comment (with `versioning=` / `extractVersion=` where the tag scheme requires it) on its own line directly above the `{{- $…Version := "…" }}` assignment. Each annotation's `datasource`/`depName` SHALL match the tool's real upstream version feed per the design's mapping table. ffmpeg SHALL be tracked this way against `GyanD/codexffmpeg` (it is not mirrored).
@@ -33,15 +33,11 @@ Every Tier A and Tier B version pin in `home/.chezmoiexternal.toml` SHALL be pre
 - **THEN** the line above it is `# renovate: datasource=github-releases depName=GyanD/codexffmpeg`, and its three externals download GyanD's `.zip` via a single `$ffmpegVersion` variable in the URL and the internal `path`
 
 ### Requirement: Annotations do not change the deployed externals
-Adding the annotation and exclusion comments SHALL NOT change which externals chezmoi deploys. Every external's `url`, `path`, and version SHALL be identical before and after this change; the only difference in the chezmoi-rendered output SHALL be added `#` comment lines (which the TOML parser ignores). The JDK entries, although refactored to version variables, SHALL render byte-identical URLs.
+Adding the annotation and exclusion comments SHALL NOT change which externals chezmoi deploys. Every external's `url`, `path`, and version SHALL be identical before and after this change; the only difference in the chezmoi-rendered output SHALL be added `#` comment lines (which the TOML parser ignores).
 
 #### Scenario: Only comment lines differ in the rendered output
 - **WHEN** `home/.chezmoiexternal.toml` is rendered by chezmoi before and after the change
 - **THEN** every differing line is an added `#` comment, and no `[...]` table, `url`, or `path` line changes
-
-#### Scenario: Refactored JDK entries render the original URLs
-- **WHEN** the JDK entries (converted from hardcoded URLs to version variables) are rendered
-- **THEN** each produces the exact same download URL as before the refactor
 
 ### Requirement: Updates go through human review
 Renovate SHALL auto-merge low-risk update types and reserve human review for risky
@@ -74,9 +70,9 @@ The repository SHALL contain a workflow `.github/workflows/validate-externals.ym
 that runs on every pull request to `main` and reports a single stable status check
 (the branch-protection required check). To avoid blocking unrelated PRs, the workflow
 SHALL use an always-run gate: it SHALL detect whether the PR changed
-`home/.chezmoiexternal.toml`, and if not the gate SHALL report success immediately
+`home/.chezmoiexternal.toml` or `home/run_install-00-opt-archives.ps1.tmpl`, and if not the gate SHALL report success immediately
 without running the validation steps. When a relevant file changed, the workflow
-SHALL, on each of ubuntu/macos/windows, render `home/.chezmoiexternal.toml` with
+SHALL, on each of ubuntu/macos/windows, render both files with
 chezmoi and confirm every rendered download `url` resolves (HTTP success,
 non-empty). Any failure SHALL fail the required check.
 

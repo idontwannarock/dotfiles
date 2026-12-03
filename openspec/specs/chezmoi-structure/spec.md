@@ -2,9 +2,7 @@
 
 ## Purpose
 定義 chezmoi source root 佈局與環境偵測慣例:`.chezmoiroot` 指向 `home/`、`.chezmoi.toml.tmpl` 偵測 OS 並注入 PATH、`.chezmoiignore` 排除非 dotfile、`.chezmoiexternal.toml` 管外部二進位、git-bash interpreter 偵測。
-
 ## Requirements
-
 ### Requirement: chezmoi source root 由 .chezmoiroot 指向 home/
 Repo root SHALL 包含 `.chezmoiroot`（內容為 `home`），將 `home/` 指定為 chezmoi source root。所有需要部署到 `$HOME` 的檔案 SHALL 置於 `home/` 之下並使用 chezmoi 檔名前綴慣例（`dot_`、`exact_`、`.tmpl` 等）。repo root 其餘項目（CI 原始碼、`docs/`、`tests/`、`openspec/` 等）位於 source root 之外，chezmoi 不會看到，因此無須以 `.chezmoiignore` 排除。
 
@@ -52,13 +50,22 @@ chezmoi source root（`home/`）SHALL 包含 `.chezmoiignore.tmpl`，依 OS 排�
 - **WHEN** chezmoi apply 在 macOS 或 Linux 執行
 - **THEN** `Documents/` 目錄不被部署
 
-#### Scenario: Unix shell 設定在 Windows 排除
+#### Scenario: zsh 設定只部署到 macOS
+- **WHEN** chezmoi apply 在 Windows 或 Linux 執行
+- **THEN** `dot_zshrc` 不被部署
+
+#### Scenario: bash 設定在 macOS 不部署
+- **WHEN** chezmoi apply 在 macOS 執行
+- **THEN** `dot_bashrc` 不被部署
+
+#### Scenario: Windows 部署 bash 與 shell_common 的 Windows 片段
 - **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `dot_bashrc`、`dot_zshrc`、`dot_shell_common` 不被部署
+- **THEN** `dot_bashrc` 與 `dot_shell_common` 被部署，內容由 `bashrc/windows` 與 `shell-common/windows` 片段渲染（`.chezmoiignore.tmpl` 不排除這兩者）
 
 #### Scenario: Repo 基礎建設不被部署（位於 source root 之外）
 - **WHEN** chezmoi apply 在任何環境執行
 - **THEN** `.claude/`、`openspec/`、`docs/`、`tests/`、`tools/`、`README.md` 等位於 `home/` 之外，不在 chezmoi source state 中，故不被部署
+
 ### Requirement: .chezmoi.toml.tmpl 為所有 chezmoi-spawned scripts 注入 ~/.local/bin 到 PATH
 `.chezmoi.toml.tmpl` SHALL 包含 `[scriptEnv]` 區塊，將 `~/.local/bin` prepend 到 PATH 環境變數。此設定 SHALL 透過 chezmoi 套用到所有由 chezmoi 啟動的子程序，包含 `run_*` scripts、modify_ files 經 `[interpreters.sh]` 啟動的 bash 程序、以及 hooks。
 
@@ -108,3 +115,4 @@ Windows 上 chezmoi 的 `[interpreters.sh]` command SHALL 由「已知 Git-for-W
 #### Scenario: 不使用 PATH 搜尋
 - **WHEN** 偵測 git-bash
 - **THEN** 不呼叫 `where bash` / `lookPath`；不選用 `C:\Windows\System32\bash.exe` 或任何 `usr\bin\bash.exe`
+
