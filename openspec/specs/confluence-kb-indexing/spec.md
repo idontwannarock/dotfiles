@@ -12,6 +12,7 @@
 - **WHEN** skill 建立一頁通用 `[KB]`
 - **THEN** 該頁 SHALL 在 KB 索引頁對應的 `[Topic]` `<h2>` 下新增一條連結
 - **AND** 若該 `[Topic]` 分節尚不存在，SHALL 新增對應 `<h2>`
+- **AND** 若該頁沒有 `[Topic]`（標題為 `[KB] Subject`），SHALL 登記在 `其他` `<h2>` 下
 - **AND** 此步驟為 non-skippable，等同 workflow step 7 對專案 hub 的要求
 
 #### Scenario: 專案 KB 不進通用索引
@@ -22,13 +23,19 @@
 
 ### Requirement: 通用 KB 以 [KB][Topic] 命名並惰性升級子資料夾
 
-通用 KB 頁 SHALL 以 `[KB][Topic] Subject` 命名，`[Topic]`（第三方技術或領域）作為分組鍵。folder 08 SHALL 維持平堆，直到單一 `[Topic]` 累積約 5 頁以上，屆時 SHALL 將該 `[Topic]` 升級為 08 下的子資料夾。
+通用 KB 頁 SHALL 以 `[KB][Topic] Subject` 命名，`[Topic]`（第三方技術或領域）作為分組鍵。沒有自然主題的通用 KB MAY 省略 `[Topic]`，以 `[KB] Subject` 命名，並歸入索引頁的 `其他` 分節。folder 08 SHALL 維持平堆，直到單一 `[Topic]` 累積約 5 頁以上，屆時 SHALL 將該 `[Topic]` 升級為 08 下的子資料夾。
 
 #### Scenario: Topic 為分組鍵
 
 - **WHEN** 新增通用 KB
 - **THEN** 標題的 `[Topic]` bracket SHALL 對應 KB 索引頁的分組 `<h2>`
 - **AND** 相同 `[Topic]` 的頁面在索引頁歸於同一 `<h2>`
+
+#### Scenario: 無主題的通用 KB
+
+- **WHEN** 通用 KB 沒有自然主題，標題為 `[KB] Subject`
+- **THEN** 其索引條目 SHALL 置於 KB 索引頁的 `其他` `<h2>` 下
+- **AND** `其他` 不是待整理清單：該頁已符合命名文法
 
 #### Scenario: 惰性子資料夾升級
 
