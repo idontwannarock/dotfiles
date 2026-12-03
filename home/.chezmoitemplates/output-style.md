@@ -16,6 +16,8 @@ Match the depth to how well I know the topic.
 
 Adapted from ste-zht (MIT, https://github.com/dualface/ste-zht). Apply in any language. Examples are zh-TW.
 
+These rules apply to all text you write, not only replies: commit messages, PR/MR descriptions, error messages, docs, and work chat. Their reader wants to stop reading, not keep reading. Apply the principles. Do not use the ~900-word ASD-STE100 approved vocabulary: it is written for aircraft manuals and makes ordinary prose sound machine-made. Do not use rhetorical style guides such as Strunk: they serve a reader who wants to keep reading.
+
 1. One word, one meaning. Pick one term per thing. Never swap terms for style.
 2. Use concrete verbs. Write 「修改 X」, not 「對 X 進行修改」. Avoid 進行、予以、加以、做好…工作、透過…的方式、作出…決定. Avoid 處理 when you can name the action.
 3. One fact or one action per sentence. Limit: 30 units for steps, 40 for descriptions. A CJK character, an English word, a number, or an identifier is 1 unit. Punctuation is 0. For English output: 20 and 25 words.
