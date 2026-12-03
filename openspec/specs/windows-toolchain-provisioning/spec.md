@@ -43,14 +43,6 @@
 - **WHEN** migration 完成後檢查 User 環境變數
 - **THEN** CARGO_HOME = `~/.cargo`、RUSTUP_HOME = `~/.rustup`，皆不含 `scoop\persist`
 
-### Requirement: Runtime 安裝腳本不殘留已遷移工具的 Scoop 呼叫
-
-`run_once_install-01-runtimes.ps1.tmpl` MUST NOT 包含任何已遷移工具的 `Install-ScoopPackage` / `scoop install` 呼叫（涵蓋 go / python / rustup / maven / temurin，以及 vim 遷移（`scoop-external-wave7-vim`）漏清的 orphan），以免 HEAD 自我違反本 spec（沿用 docker 遷移 `scoop-external-wave5-docker` 的教訓）。
-
-#### Scenario: 腳本無殘留 scoop 安裝行
-- **WHEN** grep `run_once_install-01-runtimes.ps1.tmpl`
-- **THEN** 無 `Install-ScoopPackage "vim"`，亦無 go124 / python / rustup / maven3 / temurin 的 scoop install 行（僅保留指向 external 的 pointer comment）
-
 ### Requirement: 已遷移 toolchain 在 SSH session 下可解析執行
 
 migration 完成後，所有已遷移工具 SHALL 在 Win32-OpenSSH session token 下正常解析與執行，不依賴任何 scoop `current` junction 或 `~/scoop/shims`。
@@ -108,4 +100,12 @@ migration 完成後，所有已遷移工具 SHALL 在 Win32-OpenSSH session toke
 #### Scenario: pin 變動時整個目錄重裝
 - **WHEN** 某個 JDK 的 pin 與 sentinel 所記 URL 不同
 - **THEN** 腳本以 `Remove-Item -Force` 刪除該目錄後重裝,不因 archive 內的唯讀檔而出現 `Access is denied`
+
+### Requirement: Windows install 腳本不殘留已遷移工具的 Scoop 呼叫
+
+`home/` 下的 `run_once_install-*.ps1.tmpl` MUST NOT 包含任何已遷移工具的 `Install-ScoopPackage` / `scoop install` 呼叫（涵蓋 go / python / rustup / maven / temurin，以及 vim 遷移（`scoop-external-wave7-vim`）漏清的 orphan），以免 HEAD 自我違反本 spec（沿用 docker 遷移 `scoop-external-wave5-docker` 的教訓）。
+
+#### Scenario: 腳本無殘留 scoop 安裝行
+- **WHEN** grep `home/run_once_install-*.ps1.tmpl`
+- **THEN** 無 `Install-ScoopPackage "vim"`，亦無 go124 / python / rustup / maven3 / temurin 的 scoop install 行
 

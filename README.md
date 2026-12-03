@@ -248,7 +248,7 @@ URL 變動才重裝，並以 `Remove-Item -Force` 刪掉整個目錄再重建，
 
 **開發語言 / Runtime（install-01-runtimes）：**
 
-Windows 端此腳本已是**指標對照表，不安裝任何東西**——整條 toolchain 都由 `.chezmoiexternal.toml` 提供。
+Windows 端沒有對應的安裝腳本——整條 toolchain 都由 `.chezmoiexternal.toml` 提供，來源見下表。
 
 | 工具 | Unix 來源 | Windows 來源 |
 |------|-----------|--------------|
@@ -284,7 +284,7 @@ Go 的 base version ≥ 1.24（支援 GOTOOLCHAIN 自動下載專案需求版本
 
 **容器 / 雲（install-containers）：**
 
-Windows 端為 no-op：docker / kubectl / kubelogin 皆由 external 提供，Lens 不納管。
+Windows 端沒有對應的安裝腳本：docker / kubectl / kubelogin 由 external 提供。Docker 引擎在 WSL2，Windows 只有 CLI（`DOCKER_HOST=tcp://127.0.0.1:2375`）。Lens 與 lazydocker 不納管。
 
 | 工具 | Unix 來源 |
 |------|-----------|
@@ -313,7 +313,7 @@ Windows 端只裝 twg：其他舊有套件現在不是來自 external、就是�
 | CaskaydiaCove Nerd Font Mono | Terminal 字型 |
 | JetBrains Mono | 程式字型 |
 
-來源依平台不同：macOS 走 brew cask；Windows 由 external 下載、`run_once_register-fonts` 註冊（install-fonts 本身為 no-op）；Linux/WSL 的字型由主機端終端機負責，不在此管理。
+來源依平台不同：macOS 走 brew cask；Windows 由 external 下載、`run_once_register-fonts` 註冊；Linux/WSL 的字型由主機端終端機負責，不在此管理。
 
 ### 不納入 chezmoi（手動管理）
 
