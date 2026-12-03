@@ -128,20 +128,6 @@ Treat these as separate operations:
 Report what remains open. While Chrome runs with CDP, any local program can control
 it: warn the user if the browser stays open.
 
-## Dated observations, not platform restrictions
-
-- An earlier local WSLg session had an unresponsive X server. WSL supports GUI
-  applications; missing `DISPLAY` in an agent shell does not establish a Windows
-  Chrome limitation. Do not recommend `wsl --shutdown` casually: it stops WSL sessions.
-- 2026-09-29: Chrome 154 listened on `::1`. 2026-10-27: Chrome 155 with a fresh
-  profile listened on `127.0.0.1`. Check the listener; do not assume the address.
-- 2026-10-27: `playwright-cli` 0.1.22 attached to an authenticated Chrome 155. An
-  in-page `fetch` returned Grafana `/api/datasources` and a Prometheus query
-  through `/api/datasources/proxy/1/`.
-- 2026-10-27: a `click` on a background Chrome window timed out while waiting for
-  the element to be stable. The same click worked after a relaunch with the three
-  `--disable-*` flags in step 2.
-
 ## Verified endpoints
 
 | Site | Endpoints |

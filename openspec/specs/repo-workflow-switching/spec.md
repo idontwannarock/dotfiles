@@ -21,7 +21,7 @@ SHALL have no Codex counterpart under `home/dot_codex/skills/`.
 
 - **WHEN** a new Claude Code session lists its available skills
 - **THEN** `switch-repo-workflow` appears in that listing with a `description` naming both
-  Chinese and English trigger phrases for switching a repo's workflow
+  Chinese and English trigger phrasing for switching a repo's workflow (Chinese as quoted trigger phrases, English in the `Use when` clause)
 
 ### Requirement: The skill records the settings-layering rules
 

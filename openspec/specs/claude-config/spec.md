@@ -2,9 +2,7 @@
 
 ## Purpose
 規範 Claude Code 設定如何由 chezmoi 部署:`~/.claude/agents/` 以 `exact_` 目錄管理(chezmoi 獨佔),`commands/` 與 `skills/` 為非 `exact_` 目錄、退役項以 `.chezmoiremove` 點名修剪(因該處存在非 chezmoi 管理的檔案),plugin 安裝走 `run_onchange_` 腳本、Windows hook 修復由 PowerShell 腳本處理。寫入 `settings.json` 的 hook 註冊由 `modify_` 腳本 patch,退役時須主動刪除而非停止寫入。
-
 ## Requirements
-
 ### Requirement: Claude Code 設定透過 chezmoi exact_ 目錄部署
 `~/.claude/agents/` SHALL 由 chezmoi 以 `exact_` 目錄（`dot_claude/exact_agents/`）管理，確保 repo 中移除的 agent 檔案在 apply 後自動從系統清除。
 
@@ -72,6 +70,11 @@ plugin 的安裝 SHALL 由 chezmoi `run_onchange_` 腳本處理，腳本內容�
 | `pyright-lsp@claude-plugins-official` | 未使用 |
 | `jdtls-lsp@claude-plugins-official` | 未使用 |
 | `claude-code-setup@claude-plugins-official` | 未使用 |
+| `learning-output-style@claude-plugins-official` | output styles are served by ~/.claude/output-styles/ELI5.md; the plugin variants only fight it |
+| `explanatory-output-style@claude-plugins-official` | its SessionStart hook injects 'you may exceed typical length constraints', which contradicts the ELI5 output style |
+| `code-review@claude-plugins-official` | its only surface is /code-review, duplicated by the repo's own code:review-* commands |
+| `elements-of-style@superpowers-marketplace` | its rules are rhetorical (Strunk) and aimed at prose someone reads for pleasure; commit messages, MR descriptions, docs and work chat are read for instruction, so CLAUDE.md/AGENTS.md section 5 now names the ASD-STE100 principles instead |
+| `episodic-memory@superpowers-marketplace` | 27 recorded calls in 508 transcripts (20 search, 7 read, 1 subagent) against 2.3 GB on disk (1.1 GB plugin cache plus 1.2 GB of archive and index under ~/.config/superpowers) and a bespoke onnxruntime patch; keyword search over the raw jsonl in ~/.claude/projects/ covers what remains |
 
 uninstall SHALL 先比對 `claude plugin list` 的快照，僅對實際已安裝者呼叫 CLI——對未安裝者盲目呼叫會噴 stderr，使 apply 輸出充滿雜訊。
 
@@ -116,6 +119,7 @@ uninstall 與 cache 清除 SHALL 各自冪等，在 plugin 或 cache 不存在�
 #### Scenario: 移除後 plugin 更新迴圈不再觸及退役項目
 - **WHEN** 退役 plugin 已移除後執行 chezmoi apply，`run_update-claude-plugins` 依 `enabledPlugins` 逐一更新
 - **THEN** 更新清單中不含任何退役項目，apply 輸出不再出現其更新訊息
+
 ### Requirement: Windows hook 修復腳本由 chezmoi 管理
 Windows 特有的 hook 路徑修復（cygpath workaround）與 BOM 清除 SHALL 由 chezmoi `run_onchange_` PowerShell 腳本處理，僅在 Windows 環境執行。
 
