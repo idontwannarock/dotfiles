@@ -384,7 +384,11 @@ dotfiles/
 | [Agent 在 worktree 裡工作](docs/agent-worktree.md) | 三個 agent 各自怎麼把 session 搬進 worktree，以及誰搬不了 |
 | [Bash](docs/bash.md) | Bash 設定、worklogs、Windows Terminal 整合 |
 | [Claude agents 目錄](docs/claude-agents.md) | `exact_agents/` 的維護規則，以及為什麼只留一個 agent |
-| [Claude Code](docs/claude-code.md) | Claude Code 設定、statusline、plugins、現成可用的 MCP 清單 |
+| [Claude Code](docs/claude-code.md) | Claude Code 設定、plugins、MCP 成本與 scope、模型與 effort |
+| [Claude Code：context 用量](docs/claude-context-budget.md) | Skill description 預算與 system prompt 佔用的量測與精簡 |
+| [Claude Code：handoff 與 memory](docs/claude-handoff-memory.md) | `handoff`／`pickup` 的組件與資料流、`MEMORY.md` 索引提醒 |
+| [Claude Code：review 流程](docs/claude-review.md) | `code:review-*` 與 `/code:review-architecture` 的檔案方位與實跑經驗 |
+| [Claude Code：Status Line](docs/claude-statusline.md) | 自訂狀態列的顯示、依賴、安裝與資料來源 |
 | [Codex CLI](docs/codex-cli.md) | Codex CLI 設定、skills、Claude workflow 對齊 |
 | [Git 憑證管理](docs/git-credentials.md) | Git 遠端認證（GCM、SSH、WSL） |
 | [Windows 上的 Git PATH](docs/git-windows-path.md) | 為何 Machine PATH 要手動插一條，以及 Git 更新後要驗什麼 |
