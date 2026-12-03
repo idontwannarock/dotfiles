@@ -106,7 +106,9 @@ try {
     }
     if ((claude plugin marketplace list 2>$null | Out-String) -match "superpowers-marketplace") {
         Log-Step "[plugins] removing marketplace superpowers-marketplace -- no plugin uses it"
+        $ErrorActionPreference = "Continue"
         claude plugin marketplace remove superpowers-marketplace 2>&1 | Out-Null
+        $ErrorActionPreference = "Stop"
     } else {
         Log-Skip "[plugins] superpowers-marketplace not registered"
     }

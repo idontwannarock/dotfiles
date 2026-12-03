@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: security"
+description: "Can someone make this do something it should not?"
+---
+
 # Lens: security
 
 Can someone make this do something it should not?

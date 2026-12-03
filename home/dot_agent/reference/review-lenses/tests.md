@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: tests"
+description: "If this change broke, would a test go red?"
+---
+
 # Lens: tests
 
 If this change broke, would a test go red?

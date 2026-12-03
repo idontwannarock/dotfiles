@@ -47,6 +47,12 @@ Loaded on demand — read the file you need, not the whole tree.
   demand by the `review-*` flows. Plain reference files rather than agents or
   skills, so none of them costs anything until a flow names one.
 
+# Cross-model review
+
+* [Cross-model counterparts](cross-model-counterparts.md) - per agent kind, the
+  launch arguments and exit command of the counterpart that `review-cross-model`
+  dispatches, so the skill body stays model-neutral.
+
 # Summarising
 
 * [Summariser tiers](summariser-tiers.md) - which agent handles a body of text,

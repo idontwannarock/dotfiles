@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: correctness"
+description: "Does this code do the wrong thing?"
+---
+
 # Lens: correctness
 
 Does this code do the wrong thing?

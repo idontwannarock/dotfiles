@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: comments"
+description: "Does the prose still describe the code?"
+---
+
 # Lens: comments
 
 Does the prose still describe the code?

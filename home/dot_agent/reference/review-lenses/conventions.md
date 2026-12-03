@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: conventions"
+description: "Does this follow the rules this repo wrote down?"
+---
+
 # Lens: conventions
 
 Does this follow the rules **this repo** wrote down?

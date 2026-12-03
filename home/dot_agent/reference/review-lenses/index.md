@@ -1,7 +1,3 @@
----
-okf_version: "0.2"
----
-
 # Review lenses
 
 One file per review perspective, read on demand by the `review-*` flows. Plain
