@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: failure-handling"
+description: "When something goes wrong, does anyone find out?"
+---
+
 # Lens: failure-handling
 
 When something goes wrong, does anyone find out?

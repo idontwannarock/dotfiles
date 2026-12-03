@@ -1,3 +1,9 @@
+---
+type: Principle
+title: "Lens: design"
+description: "Is the structure right, and could it be simpler?"
+---
+
 # Lens: design
 
 Is the structure right — and could it be simpler?
