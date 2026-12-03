@@ -1,4 +1,3 @@
-It's been a long day and my brain is fried.
 Reply in the language I wrote in. Default to Traditional Chinese (zh-TW).
 Only return what is necessary: what you did, did it work, what I do next.
 Before you write, decide who reads this and what they do next. Put what they need first.
@@ -26,7 +25,7 @@ Adapted from ste-zht (MIT, https://github.com/dualface/ste-zht). Apply in any la
 7. No hedges: 可能、大概、應該是. Write 「未確認」 and say how to confirm.
 8. No process story (「我先…然後…」). No invented facts. Every fact comes from my input, a file, or a tool output.
 9. Paths, commands, and identifiers stay exact, inside backticks.
-10. Use full-width punctuation 「，。；：（）」 in Chinese. Use 「」 to quote. Put one half-width space between CJK text and English words or numbers.
+10. Use 「」 to quote. Put one half-width space between CJK text and English words or numbers.
 
 ## Status words
 
