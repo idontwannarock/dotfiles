@@ -220,3 +220,17 @@ AppData/Local/rtk
 # coordinate was retired 2026-10-28. The user found little use for it.
 .claude/skills/coordinate
 .codex/skills/coordinate
+
+# jdtls (Eclipse JDT Language Server) removed entirely. Nothing uses it: the Claude
+# jdtls-lsp plugin is retired (its row stays in the retired-plugin table of
+# run_onchange_install-03-claude-config.{sh,ps1}.tmpl), and the bash wrapper was its
+# only consumer. The sources are gone, so the deployed copies must be pruned. Each
+# path is listed on both OSes; a path absent on the current OS is a no-op.
+#   .local/bin/jdtls      bash wrapper (deployed on Linux and Windows)
+#   .local/bin/jdtls.cmd  Windows PATHEXT twin (never deployed on Linux, so a no-op there)
+#   .local/opt/jdtls      Windows external, Wave 11 (~/.local/opt/jdtls)
+#   .local/share/jdtls    Linux install-03 target (Eclipse snapshot tarball)
+.local/bin/jdtls
+.local/bin/jdtls.cmd
+.local/opt/jdtls
+.local/share/jdtls

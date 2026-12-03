@@ -77,7 +77,7 @@ uninstall SHALL 先比對 `claude plugin list` 的快照，僅對實際已安裝
 
 cache 清理 SHALL 無條件執行，不以「本次是否 uninstall」為條件：uninstall 會清 `installed_plugins.json` 與 `enabledPlugins` 但保留 cache 目錄，因此先前已手動 uninstall、僅剩 cache 的機器仍需被清理。cache 路徑 SHALL 由 plugin id 推導為 `~/.claude/plugins/cache/<marketplace>/<id>`。`~/.claude/plugins/cache/superpowers-marketplace/` SHALL 整個目錄刪除，而非只刪推導得出的三個 plugin 目錄。
 
-uninstall 與 cache 清除 SHALL 各自冪等，在 plugin 或 cache 不存在時靜默通過，SHALL NOT 中斷腳本後續的 jdtls 與 MCP 步驟。
+uninstall 與 cache 清除 SHALL 各自冪等，在 plugin 或 cache 不存在時靜默通過，SHALL NOT 中斷腳本後續的 MCP 步驟。
 
 `obra/superpowers-marketplace` 的 marketplace 註冊 SHALL 移除：superpowers、episodic-memory、elements-of-style 皆已退役，已無任何消費者。移除 SHALL 排在 plugin uninstall 之後，且 SHALL 先刪 cache 目錄——marketplace 指令不清 cache。
 
