@@ -59,28 +59,6 @@ macOS 上 starship SHALL 由 `run_once_install-01-runtimes.sh.tmpl` 以 Homebrew
 - **WHEN** chezmoi apply 在 Windows 執行，且 `~/.local/bin/claude.exe` 不存在
 - **THEN** 使用 PowerShell 安裝腳本安裝 Claude Code
 
-### Requirement: Zellij 在 Windows 上由 chezmoi-external 安裝
-Windows 上 zellij SHALL 由 `.chezmoiexternal.toml` 下載 GitHub Release 的 `zellij-x86_64-pc-windows-msvc.zip` 並抽出 `zellij.exe` 至 `~/.local/bin/zellij.exe`。Linux 與 macOS 上由各自 OS 套件管理器負責，不在本要求範圍。
-
-#### Scenario: Windows 上下載 zellij binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 下載 pinned 版本的 `zellij-x86_64-pc-windows-msvc.zip`，抽出 `zellij.exe` 至 `~/.local/bin/`，設為 executable
-
-#### Scenario: SSH session 下 zellij 可直接啟動
-- **WHEN** 經由 Tailscale + Win32-OpenSSH 連入 Windows，於 PowerShell 執行 `zellij`
-- **THEN** 解析到 `~/.local/bin/zellij.exe` 並正常啟動，無需 `35-scoop-ssh-shims.ps1` 的 PATH 重寫
-
-### Requirement: uv 在 Windows 上由 chezmoi-external 安裝
-Windows 上 uv SHALL 由 `.chezmoiexternal.toml` 下載 GitHub Release 的 `uv-x86_64-pc-windows-msvc.zip` 並抽出 `uv.exe` 至 `~/.local/bin/uv.exe`。
-
-#### Scenario: Windows 上下載 uv binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 下載 pinned 版本的 `uv-x86_64-pc-windows-msvc.zip`，抽出 `uv.exe` 至 `~/.local/bin/`，設為 executable
-
-#### Scenario: Windows 上 uv 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-01-runtimes.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "uv"`
-
 ### Requirement: jq 在 Windows 上由 chezmoi-external 安裝
 Windows 上 jq SHALL 由 `.chezmoiexternal.toml` 直接下載 GitHub Release 的 `jq-windows-amd64.exe` 至 `~/.local/bin/jq.exe`（jq 是裸 `.exe`，非 archive）。Fresh VM 上由於 external 在 step 4 才執行（晚於同階段、字母順序較早的 modify_ files），SHALL 另由 `run_onchange_before_setup-paths.ps1.tmpl`（step 3）負責在 modify_ 跑之前把 jq.exe 落地；該 setup-paths 腳本與 external 用同一 URL 與 pinned version，確保兩處不會出現版本飄移。
 
@@ -124,124 +102,6 @@ Windows 上 SHALL 存在 `run_onchange_before_setup-paths.ps1.tmpl`，在 chezmo
 - **WHEN** chezmoi apply 進入 step 4 update entries
 - **THEN** `~/.local/bin/jq.exe` 已存在於檔案系統，且 chezmoi 子程序的 PATH 包含 `~/.local/bin`（由 `[scriptEnv]` 提供），因此 `modify_settings.json.sh.tmpl` 內的 `jq` 呼叫能正常解析
 
-### Requirement: ripgrep 在 Windows 上由 chezmoi-external 安裝
-Windows 上 ripgrep SHALL 由 `.chezmoiexternal.toml` 下載 GitHub Release 的 `ripgrep-<version>-x86_64-pc-windows-msvc.zip`，抽出子目錄 `ripgrep-<version>-x86_64-pc-windows-msvc/rg.exe` 至 `~/.local/bin/rg.exe`。
-
-#### Scenario: Windows 上下載 ripgrep binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 下載 pinned 版本的 `ripgrep-<version>-x86_64-pc-windows-msvc.zip`，從 archive 內子目錄抽出 `rg.exe` 至 `~/.local/bin/`，設為 executable
-
-### Requirement: Wave 1 一次性遷移腳本
-`run_once_after_migrate-scoop-to-external.ps1.tmpl` SHALL 在 Windows 上執行一次性遷移：（1）卸載已存在的 scoop starship/zellij/uv/jq/ripgrep；（2）調整 User PATH 確保 `~/.local/bin` 早於 `~/scoop/shims`。腳本為冪等：若 scoop 未安裝對應套件、或 PATH 順序已正確，對應步驟視為 no-op。
-
-#### Scenario: 已安裝 scoop 套件被卸載
-- **WHEN** chezmoi apply 在 Windows 執行，且 `scoop list starship`（或其他 4 個）回報已安裝
-- **THEN** 腳本執行 `scoop uninstall <pkg>`，scoop apps 目錄該套件被移除
-
-#### Scenario: scoop 套件未安裝時 no-op
-- **WHEN** chezmoi apply 在 Windows 執行，且 `scoop list <pkg>` 回報未安裝
-- **THEN** 腳本不執行 `scoop uninstall`，繼續處理 PATH
-
-#### Scenario: User PATH 重排
-- **WHEN** User PATH 中 `~/.local/bin` 的索引位置晚於 `~/scoop/shims`，或 `~/.local/bin` 不在 PATH 中
-- **THEN** 腳本將 `~/.local/bin` 移除（若已在）並重新插入到 `~/scoop/shims` 之前；其他 PATH 條目原樣保留
-
-#### Scenario: User PATH 順序已正確時 no-op
-- **WHEN** User PATH 中 `~/.local/bin` 已位於 `~/scoop/shims` 之前
-- **THEN** 腳本不修改 PATH
-
-#### Scenario: PATH 變更後提示重開 session
-- **WHEN** 腳本修改了 User PATH
-- **THEN** 印出 warning 提醒使用者重開 terminal/SSH session 以讓變更生效
-
-### Requirement: kubectl 在 Windows 上由 chezmoi-external 安裝
-Windows 上 kubectl SHALL 由 `.chezmoiexternal.toml` 直接從 Kubernetes 官方 CDN（`dl.k8s.io`）下載對應版本的 `kubectl.exe` 至 `~/.local/bin/kubectl.exe`。版本以 `$kubectlVersion` 變數 pinned。
-
-#### Scenario: Windows 上下載 kubectl binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從 `https://dl.k8s.io/release/v<version>/bin/windows/amd64/kubectl.exe` 下載至 `~/.local/bin/kubectl.exe`，設為 executable
-
-#### Scenario: Windows 上 kubectl 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-containers.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "kubectl"`
-
-### Requirement: kubelogin 在 Windows 上由 chezmoi-external 安裝
-Windows 上 kubelogin SHALL 由 `.chezmoiexternal.toml` 下載 GitHub Release `int128/kubelogin` 的 `kubelogin_windows_amd64.zip`，抽出 zip **根目錄**的 `kubelogin.exe` 至 `~/.local/bin/kubelogin.exe`。版本以 `$kubeloginVersion` 變數 pinned。kubelogin SHALL NOT 使用 `Azure/kubelogin`（該專案為 Azure AD 專用且不含 kubectl plugin）。
-
-`.chezmoiexternal.toml` SHALL 額外從**同一個** `kubelogin_windows_amd64.zip` 抽出同一個 `kubelogin.exe` 至 `~/.local/bin/kubectl-oidc_login.exe`，以 kubectl plugin 命名慣例提供 `kubectl oidc-login`。
-
-#### Scenario: Windows 上下載 kubelogin binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從 `https://github.com/int128/kubelogin/releases/download/v<version>/kubelogin_windows_amd64.zip` 抽出根目錄 `kubelogin.exe` 至 `~/.local/bin/kubelogin.exe`，設為 executable
-
-#### Scenario: Windows 上提供 kubectl-oidc_login plugin
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從同一個 `kubelogin_windows_amd64.zip` 抽出 `kubelogin.exe` 至 `~/.local/bin/kubectl-oidc_login.exe`，設為 executable
-- **AND** `kubectl plugin list` SHALL 列出 `kubectl-oidc_login`
-
-#### Scenario: Windows 上 kubelogin 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-containers.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "kubelogin"`
-
-### Requirement: yt-dlp 在 Windows 上由 chezmoi-external 安裝
-Windows 上 yt-dlp SHALL 由 `.chezmoiexternal.toml` 直接下載 GitHub Release `yt-dlp/yt-dlp` 的裸 `yt-dlp.exe` 至 `~/.local/bin/yt-dlp.exe`。版本使用 CalVer `YYYY.MM.DD` 格式（無 `v` prefix）。
-
-#### Scenario: Windows 上下載 yt-dlp binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從 `https://github.com/yt-dlp/yt-dlp/releases/download/<version>/yt-dlp.exe` 下載至 `~/.local/bin/yt-dlp.exe`，設為 executable
-
-#### Scenario: Windows 上 yt-dlp 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "yt-dlp"`
-
-### Requirement: hugo (extended) 在 Windows 上由 chezmoi-external 安裝
-Windows 上 hugo SHALL 由 `.chezmoiexternal.toml` 下載 GitHub Release `gohugoio/hugo` 的 `hugo_extended_<version>_windows-amd64.zip`，抽出 `hugo.exe` 至 `~/.local/bin/hugo.exe`。一律使用 extended variant（含 SASS/SCSS 支援），不另裝 vanilla hugo。
-
-#### Scenario: Windows 上下載 hugo extended binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 下載 `hugo_extended_<version>_windows-amd64.zip`，抽出 root 的 `hugo.exe` 至 `~/.local/bin/`，設為 executable
-
-#### Scenario: Windows 上 hugo 與 hugo-extended 都不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "hugo"` 或 `Install-ScoopPackage "hugo-extended"`
-
-### Requirement: nexttrace 在 Windows 上由 chezmoi-external 安裝
-Windows 上 nexttrace SHALL 由 `.chezmoiexternal.toml` 直接下載 GitHub Release `nxtrace/NTrace-V1` 的裸 `nexttrace_windows_amd64.exe` 至 `~/.local/bin/nexttrace.exe`。
-
-#### Scenario: Windows 上下載 nexttrace binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從 `https://github.com/nxtrace/NTrace-V1/releases/download/v<version>/nexttrace_windows_amd64.exe` 下載至 `~/.local/bin/nexttrace.exe`，設為 executable
-
-#### Scenario: Windows 上 nexttrace 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "nexttrace"`
-
-### Requirement: golangci-lint 在 Windows 上由 chezmoi-external 安裝
-Windows 上 golangci-lint SHALL 由 `.chezmoiexternal.toml` 下載 GitHub Release `golangci/golangci-lint` 的 `golangci-lint-<version>-windows-amd64.zip`，抽出 `golangci-lint-<version>-windows-amd64/golangci-lint.exe` 至 `~/.local/bin/golangci-lint.exe`。archive 內部路徑含版本字串，須與 url 用同一個 `$ver` 變數 inject。
-
-#### Scenario: Windows 上下載 golangci-lint binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 下載 `golangci-lint-<version>-windows-amd64.zip`，抽出 `golangci-lint-<version>-windows-amd64/golangci-lint.exe` 至 `~/.local/bin/`，設為 executable
-
-#### Scenario: Windows 上 golangci-lint 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "golangci-lint"`
-
-### Requirement: SSH workaround 檔案於 Wave 1 後移除
-`Documents/exact__shared-profile.d/35-scoop-ssh-shims.ps1` SHALL 在 Wave 1 完成後從 chezmoi source 移除；同時 `90-prompt.ps1` 中 starship 的 shim-bypass 邏輯 SHALL 簡化為標準的 `starship init powershell` 呼叫。
-
-#### Scenario: 35-scoop-ssh-shims.ps1 不再存在於 source
-- **WHEN** chezmoi apply 執行
-- **THEN** target `~/Documents/PowerShell/_shared-profile.d/35-scoop-ssh-shims.ps1` 不存在（chezmoi 因 source 已移除而清理 target）
-
-#### Scenario: 90-prompt.ps1 starship 啟動使用標準寫法
-- **WHEN** PowerShell session 載入 `90-prompt.ps1`
-- **THEN** 透過 `Get-Command starship` 解析（會走 PATH，命中 `~/.local/bin/starship.exe`），呼叫 `starship init powershell --print-full-init` 並 `Invoke-Expression`，不再有 shim 路徑字串替換邏輯
-
-#### Scenario: 90-prompt.ps1 保留 OSC 9;9 directory tracking
-- **WHEN** PowerShell session 載入 `90-prompt.ps1`
-- **THEN** `Invoke-Starship-PreCommand` 函式仍被定義，OSC 9;12/9;9 escape sequence 仍輸出，Windows Terminal duplicate-pane 仍能繼承目錄
-
 ### Requirement: GPG / pass / gopass 已退役並主動移除
 corp-ssh、claude-zai 與 corp GitLab token 自 2026-09-29 起改讀 Bitwarden，所以 dotfiles SHALL NOT 再安裝 GnuPG、gopass，也 SHALL NOT 再部署 gpg-agent 快取 helper（`gpg-cache-warm`、`gpg-cache-keepalive`、`pinentry-timeout`）與其 systemd user unit。已 apply 過的機器 SHALL 由腳本主動移除：刪掉 source 只會停止管理，不會移除已部署的東西。
 
@@ -258,79 +118,6 @@ corp-ssh、claude-zai 與 corp GitLab token 自 2026-09-29 起改讀 Bitwarden�
 #### Scenario: Windows 上 gopass 不再經由 Scoop
 - **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
 - **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "gopass"`
-
-### Requirement: curl 不再由 dotfiles 安裝
-Windows 上 dotfiles SHALL NOT 透過 scoop 安裝 curl。`curl.exe` 仰賴 Win10 build 17063+ 內建於 `C:\Windows\System32\curl.exe`，以及 Git for Windows 安裝時自帶於 `<git>\mingw64\bin\curl.exe`。dotfiles 不再保證 scoop 版本可用。
-
-#### Scenario: Windows 上 curl 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "curl"`
-
-#### Scenario: Linux/macOS curl 安裝不受影響
-- **WHEN** 在 Linux 或 macOS 上的 `run_once_install-cli-tools.sh.tmpl` 執行
-- **THEN** 該腳本仍可使用 apt/brew 安裝 curl（本 requirement 限定 Windows scope）
-
-### Requirement: wget 不再由 dotfiles 在 Windows 上安裝
-Windows 上 dotfiles SHALL NOT 透過 scoop 安裝 wget。Windows PowerShell / Git Bash 流程內部不呼叫 wget；`run_onchange_install-03-claude-config.sh.tmpl` 的 `curl || wget` fallback 為 `.sh.tmpl`（Linux/macOS only）。如使用者個人需要 wget 可手動安裝。
-
-#### Scenario: Windows 上 wget 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "wget"`
-
-#### Scenario: Linux/macOS wget 安裝不受影響
-- **WHEN** 在 Linux 或 macOS 上的 `run_once_install-cli-tools.sh.tmpl` 執行
-- **THEN** 該腳本仍可使用 apt/brew 安裝 wget（本 requirement 限定 Windows scope）
-
-### Requirement: clink 不再由 dotfiles 安裝
-Windows 上 dotfiles SHALL NOT 透過 scoop 安裝 `clink`。dotfiles 內無任何流程呼叫 `clink autorun install`，且 starship 已透過 PowerShell/Git Bash/zsh init 取代 cmd.exe 命令列增強需求。
-
-#### Scenario: Windows 上 clink 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "clink"`
-
-### Requirement: dark 不再由 dotfiles 安裝（軟脫管）
-Windows 上 dotfiles SHALL NOT 透過 scoop 主動安裝 `dark`（WiX Toolset Decompiler）。`dark.exe` 在 dotfiles 全 repo 無任何引用，已安裝的 scoop manifest 亦無宣告為 dependency。**現有已安裝的 dark 不主動卸載**（軟脫管）。
-
-#### Scenario: Windows 上 dark 不再經由 Scoop 安裝
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "dark"`
-
-#### Scenario: 既有 dark 安裝不被本變更卸載
-- **WHEN** chezmoi apply 在 Windows 執行且 `scoop list dark` 回報已安裝
-- **THEN** Wave 4 migration 腳本 SHALL NOT 執行 `scoop uninstall dark`
-
-### Requirement: vimtutor 不再由 dotfiles 安裝（軟脫管）
-Windows 上 dotfiles SHALL NOT 透過 scoop 主動安裝 `vimtutor`。它為互動式教學程式，無腳本依賴。**現有已安裝的 vimtutor 不主動卸載**（軟脫管）。
-
-#### Scenario: Windows 上 vimtutor 不再經由 Scoop 安裝
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 包含 vimtutor 安裝區塊
-
-#### Scenario: 既有 vimtutor 安裝不被本變更卸載
-- **WHEN** chezmoi apply 在 Windows 執行且 `scoop list vimtutor` 回報已安裝
-- **THEN** Wave 4 migration 腳本 SHALL NOT 執行 `scoop uninstall vimtutor`
-
-### Requirement: winget 不再由 dotfiles 安裝
-Windows 上 dotfiles SHALL NOT 透過 scoop 安裝 `winget`。Win10 build 1809+ 與 Win11 已 OS-bundled `winget.exe` 於 `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`（透過 Microsoft.DesktopAppInstaller Store package），scoop shim 為冗餘來源。
-
-#### Scenario: Windows 上 winget 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "winget"`
-
-#### Scenario: OS-bundled winget 接手
-- **WHEN** 使用者於 PowerShell 執行 `winget --version`
-- **THEN** PATH lookup 命中 `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`，命令正常執行
-
-### Requirement: winget-ps 不再由 dotfiles 安裝
-Windows 上 dotfiles SHALL NOT 透過 scoop 安裝 `winget-ps`（`Microsoft.WinGet.Client` PowerShell 模組）。dotfiles 內無任何 PowerShell script 載入此模組或呼叫其 cmdlet（`Find-WinGetPackage` / `Install-WinGetPackage` 等）。
-
-#### Scenario: Windows 上 winget-ps 不再經由 Scoop 安裝
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl` 執行
-- **THEN** 該腳本 SHALL NOT 包含 winget-ps 安裝區塊
-
-#### Scenario: PowerToys CommandNotFound 模組不受影響
-- **WHEN** 使用者啟動 PowerShell 且已安裝 PowerToys CommandNotFound 模組
-- **THEN** `Microsoft.WinGet.CommandNotFound` 仍可正常載入（該模組獨立於 `Microsoft.WinGet.Client`/winget-ps）並透過 OS-bundled winget 提供建議
 
 ### Requirement: PowerShell command-not-found 前置條件明示
 所有 `Documents/{Windows,}PowerShell/profile.d/99-command-not-found.ps1` 檔案 SHALL 在檔案頂部包含 header comment 明示前置條件。實際命令邏輯不變。
@@ -350,34 +137,6 @@ Windows 上 dotfiles SHALL NOT 透過 scoop 安裝 `winget-ps`（`Microsoft.WinG
 #### Scenario: Import-Module 與 CommandNotFoundAction 邏輯保持不變
 - **WHEN** PowerShell session 啟動載入對應 .ps1
 - **THEN** PS7 仍執行 `Import-Module -Name Microsoft.WinGet.CommandNotFound -ErrorAction SilentlyContinue`；PS5 仍註冊 `$ExecutionContext.InvokeCommand.CommandNotFoundAction`，無其他副作用
-
-### Requirement: docker CLI 在 Windows 上由 chezmoi-external 安裝
-Windows 上 docker CLI SHALL 由 `.chezmoiexternal.toml` 從 Docker Inc. 官方靜態映像 `https://download.docker.com/win/static/stable/x86_64/docker-<version>.zip` 下載，僅抽出 archive 內 `docker/docker.exe` 至 `~/.local/bin/docker.exe`，捨棄同 archive 的 `dockerd.exe`。版本以 `$dockerVersion` 變數 pinned。
-
-URL pattern 與 Wave 1~3 的 GitHub release 不同，是 Wave 5 首見的 `download.docker.com` 路徑（Docker Inc. 官方 CDN）。
-
-#### Scenario: Windows 上下載 docker.exe
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從 `https://download.docker.com/win/static/stable/x86_64/docker-<version>.zip` 下載並抽出 `docker/docker.exe` 至 `~/.local/bin/docker.exe`，設為 executable
-
-#### Scenario: dockerd.exe 不會出現在 ~/.local/bin
-- **WHEN** chezmoi apply 完成 Wave 5 階段
-- **THEN** `~/.local/bin/dockerd.exe` 不存在（archive 中的 `dockerd.exe` 因 `path` 過濾未抽出）
-
-#### Scenario: Windows 上 docker 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-containers.ps1.tmpl`（或其他 install 腳本）執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "docker"`
-
-### Requirement: docker-compose 在 Windows 上由 chezmoi-external 安裝
-Windows 上 docker-compose SHALL 由 `.chezmoiexternal.toml` 從 GitHub Release `docker/compose` 直接下載 `docker-compose-windows-x86_64.exe`（裸 binary，無 archive）至 `~/.local/bin/docker-compose.exe`。版本以 `$dockerComposeVersion` 變數 pinned；URL tag 帶 `v` prefix。
-
-#### Scenario: Windows 上下載 docker-compose.exe
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 從 `https://github.com/docker/compose/releases/download/v<version>/docker-compose-windows-x86_64.exe` 下載至 `~/.local/bin/docker-compose.exe`，設為 executable
-
-#### Scenario: Windows 上 docker-compose 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-containers.ps1.tmpl`（或其他 install 腳本）執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "docker-compose"`
 
 ### Requirement: DOCKER_HOST env var 由 dotfiles 管理（Windows User scope）
 Windows 上 SHALL 存在 `run_onchange_before_set-docker-host.ps1.tmpl`，在 chezmoi apply 的 `run_before_` 階段執行，職責為：確保 User-scope 環境變數 `DOCKER_HOST` 的值為 `tcp://127.0.0.1:2375`。
@@ -399,25 +158,6 @@ Windows 上 SHALL 存在 `run_onchange_before_set-docker-host.ps1.tmpl`，在 ch
 #### Scenario: DOCKER_HOST 被使用者改成其他值時被覆寫
 - **WHEN** Windows 機器上 User env var `DOCKER_HOST` 被使用者改為其他值（例如 `tcp://remote-host:2375`），chezmoi apply 執行
 - **THEN** 腳本將 `DOCKER_HOST` 覆寫回 `tcp://127.0.0.1:2375`，印出 warning 註明值被回正
-
-### Requirement: ffmpeg 套件在 Windows 上由 chezmoi-external 安裝
-Windows 上 ffmpeg 套件（`ffmpeg.exe` + `ffprobe.exe` + `ffplay.exe` 三隻 binary）SHALL 由 `.chezmoiexternal.toml` 從 `BtbN/FFmpeg-Builds` GitHub Release 下載 `n8.1` stable channel static GPL build 的 zip，以 `type = "archive-file"` × 3 entries 共用同一 URL，分別以 `path` 過濾抽出三隻 binary 至 `~/.local/bin/`，並設為 executable。
-
-版本以兩個 chezmoi template 變數 pinning：`$ffmpegTag`（BtbN dated autobuild tag，如 `autobuild-2026-05-24-13-16`）與 `$ffmpegAsset`（含 git-describe 後綴的 asset filename，如 `ffmpeg-n8.1.1-8-gb21e00eda5-win64-gpl-8.1.zip`），URL 形式：`https://github.com/BtbN/FFmpeg-Builds/releases/download/{{ $ffmpegTag }}/{{ $ffmpegAsset }}`。
-
-URL pattern 與 Wave 1~3 的 GitHub release 雷同（同樣 github.com/<repo>/releases/download/），但 asset filename 含 BtbN 特殊的 git-describe 後綴，且 dated tag 與 `latest` rolling tag 的 asset 命名格式完全不同。
-
-#### Scenario: Windows 上下載 ffmpeg 套件三隻 binary
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `.chezmoiexternal.toml` 自 `https://github.com/BtbN/FFmpeg-Builds/releases/download/<tag>/<asset>.zip` 下載並抽出 `ffmpeg.exe`、`ffprobe.exe`、`ffplay.exe` 至 `~/.local/bin/`，三隻皆設為 executable
-
-#### Scenario: dated tag pinning 確保版本 reproducible
-- **WHEN** 同一 commit 在不同機器、不同時間執行 chezmoi apply
-- **THEN** 三隻 binary 的版本字串（`ffmpeg -version` 輸出）一致——pinning 採 BtbN dated tag + 含 git-describe 後綴的 asset filename，**不**使用 rolling `latest` tag
-
-#### Scenario: Windows 上 ffmpeg 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-cli-tools.ps1.tmpl`（或其他 install 腳本）執行
-- **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "ffmpeg"`
 
 ### Requirement: vim 套件本體在 Windows 上由 chezmoi-external 整包安裝
 Windows 上 vim 套件（vim distribution + 4 個依賴 DLL + 完整 runtime/ 子目錄）SHALL 由 `.chezmoiexternal.toml` 從 `vim/vim-win32-installer` GitHub Release 下載 `gvim_<version>_x64.zip`（unsigned 變體），以 `type = "archive"` + `stripComponents = 1` 整包解壓至 `~/.local/share/vim/`，產生 `~/.local/share/vim/vim92/` 子樹（含 `vim.exe`、`gvim.exe`、`xxd.exe`、`vim64.dll`、`libiconv-2.dll`、`libintl-8.dll`、`libsodium.dll` 與 `autoload/`、`syntax/`、`doc/`、`tutor/` 等 runtime 子目錄）。
@@ -466,35 +206,6 @@ Flag 對應表：
 #### Scenario: gvim alias mode wrapper 傳遞正確 flag
 - **WHEN** 使用者執行 `evim foo.txt`
 - **THEN** `~/.local/bin/evim.cmd` 被呼叫，wrapper 執行 `gvim.exe -y foo.txt`，gvim 進入 easy mode
-
-### Requirement: Windows 上 vim 不再經由 Scoop
-`run_once_install-cli-tools.ps1.tmpl`（或其他 install 腳本）SHALL NOT 呼叫 `Install-ScoopPackage "vim"`。腳本可保留註解標明 vim 已遷至 `.chezmoiexternal.toml`，指引讀者去看 `run_once_after_migrate-scoop-cleanup.ps1.tmpl`（原 Wave 7 腳本已併入該支）。
-
-#### Scenario: install script 不主動安裝 scoop vim
-- **WHEN** 在乾淨 Windows 上首次 `chezmoi apply`
-- **THEN** `run_once_install-cli-tools.ps1.tmpl` 不執行 `scoop install vim`；vim 由 `.chezmoiexternal.toml` 提供
-
-### Requirement: dos2unix 在 Windows 上由 chezmoi-external 單檔提供
-Windows 上 `dos2unix.exe` SHALL 由 `.chezmoiexternal.toml` 以 `type = "archive-file"` 自 `https://waterlander.net/dos2unix/files/dos2unix-<version>-win64.zip` 取出 `bin/dos2unix.exe` 至 `~/.local/bin/dos2unix.exe`（單檔 standalone，無 DLL 依賴）。版本以 chezmoi template 變數 pinning。其他三個 binary（mac2unix/unix2dos/unix2mac）非本 repo 所需，不提取。
-
-#### Scenario: Windows 上取得 dos2unix.exe
-- **WHEN** chezmoi apply 在 Windows 執行
-- **THEN** `~/.local/bin/dos2unix.exe` 存在且可執行（`dos2unix.exe --version` 正常輸出）
-
-#### Scenario: 版本 pinning 跨機器 reproducible
-- **WHEN** 同一 commit 在不同機器執行 chezmoi apply
-- **THEN** 取得的 dos2unix 版本一致（採 pinned 版本變數，不使用 rolling URL）
-
-### Requirement: lens 移出 chezmoi 管理（soft-unmanage）
-`run_once_install-containers.ps1.tmpl` SHALL NOT 呼叫 `scoop install lens`（或經 `Install-ScoopPackage "lens"`）。lens（K8s GUI）改為使用者手動管理。腳本 SHALL NOT 主動 `scoop uninstall lens`——既有安裝保留（soft-unmanage，比照 clink/vimtutor/dark 前例）。
-
-#### Scenario: install-containers 不主動裝 lens
-- **WHEN** 在 Windows 上執行 install-containers 腳本
-- **THEN** 不執行 `scoop install lens`
-
-#### Scenario: 既有 lens 安裝不被移除
-- **WHEN** 機器上已由 scoop 安裝 lens
-- **THEN** 本變更不執行 `scoop uninstall lens`；lens 維持現狀
 
 ### Requirement: 7z 在 Windows 上由 chezmoi-external 提供 MSI 並由 migrate 腳本解壓
 Windows 上 7z 的來源是 MSI（非單檔 binary），chezmoi-external 無法解 MSI。故 `.chezmoiexternal.toml` SHALL 以 `type = "file"` 自 `https://github.com/ip7z/7zip/releases/download/<version>/7z<v>-x64.msi` 下載 pinned MSI 至 `~/.local/share/7zip/7zip-x64.msi`（穩定檔名，與 URL 版本字串解耦）。版本以 chezmoi template 變數 pinning。
@@ -552,13 +263,6 @@ Windows 上 7z 的來源是 MSI（非單檔 binary），chezmoi-external 無法�
 - **WHEN** 機器上曾由 scoop 安裝字型
 - **THEN** 本變更 SHALL NOT 執行 `scoop uninstall cascadiacode-nf-mono` 或 `scoop uninstall jetbrains-mono`；既有安裝維持現狀
 
-### Requirement: install-fonts 不再經 Scoop 安裝字型
-`run_once_install-fonts.ps1.tmpl` SHALL NOT 呼叫 `scoop install cascadiacode-nf-mono` 或 `scoop install jetbrains-mono`。字型由 `.chezmoiexternal.toml` + `run_once_register-fonts.ps1.tmpl` 提供。腳本可保留註解標明此事。
-
-#### Scenario: install-fonts 不主動裝 scoop 字型
-- **WHEN** 在 Windows 上執行 install-fonts 腳本
-- **THEN** 不執行 `scoop install cascadiacode-nf-mono` 或 `scoop install jetbrains-mono`
-
 ### Requirement: Scoop 殘餘職責邊界——GUI app 清單外置、僅保留互動更新腳本
 
 跨平台工具已全數移出 scoop 後，scoop 在本 repo 的職責 SHALL 收斂為「僅負責不經 chezmoi 跨平台管理的部分」。具體而言：本 repo MUST NOT 維護 scoop 安裝的 GUI app 清單（其 source of truth 為外部 gist），且 MUST NOT 由任何腳本 `scoop import` / 部署該清單；本 repo SHALL 僅保留供使用者手動執行的互動更新腳本（經 `scoopupdate` alias 暴露）。
@@ -587,7 +291,45 @@ Windows 上 7z 的來源是 MSI（非單檔 binary），chezmoi-external 無法�
 - **WHEN** grep runtime 安裝腳本（`run_once_install-*.ps1.tmpl`）
 - **THEN** 無任何未註解的 `Install-ScoopPackage` 呼叫（所有工具改由 `.chezmoiexternal.toml` 或官方安裝方式提供）
 
-### Requirement: Scoop 清理腳本（合併 Wave 2–7、11、12a）
+### Requirement: Scoop 到 external 的一次性遷移腳本
+`run_once_after_migrate-scoop-to-external.ps1.tmpl` SHALL 在 Windows 上執行一次性遷移：（1）卸載已存在的 scoop starship/zellij/uv/jq/ripgrep；（2）調整 User PATH 確保 `~/.local/bin` 早於 `~/scoop/shims`。腳本為冪等：若 scoop 未安裝對應套件、或 PATH 順序已正確，對應步驟視為 no-op。
+
+#### Scenario: 已安裝 scoop 套件被卸載
+- **WHEN** chezmoi apply 在 Windows 執行，且 `scoop list starship`（或其他 4 個）回報已安裝
+- **THEN** 腳本執行 `scoop uninstall <pkg>`，scoop apps 目錄該套件被移除
+
+#### Scenario: scoop 套件未安裝時 no-op
+- **WHEN** chezmoi apply 在 Windows 執行，且 `scoop list <pkg>` 回報未安裝
+- **THEN** 腳本不執行 `scoop uninstall`，繼續處理 PATH
+
+#### Scenario: User PATH 重排
+- **WHEN** User PATH 中 `~/.local/bin` 的索引位置晚於 `~/scoop/shims`，或 `~/.local/bin` 不在 PATH 中
+- **THEN** 腳本將 `~/.local/bin` 移除（若已在）並重新插入到 `~/scoop/shims` 之前；其他 PATH 條目原樣保留
+
+#### Scenario: User PATH 順序已正確時 no-op
+- **WHEN** User PATH 中 `~/.local/bin` 已位於 `~/scoop/shims` 之前
+- **THEN** 腳本不修改 PATH
+
+#### Scenario: PATH 變更後提示重開 session
+- **WHEN** 腳本修改了 User PATH
+- **THEN** 印出 warning 提醒使用者重開 terminal/SSH session 以讓變更生效
+
+### Requirement: SSH workaround 檔案於 scoop-to-external 遷移後移除
+`Documents/exact__shared-profile.d/35-scoop-ssh-shims.ps1` SHALL 在 scoop-to-external 遷移完成後從 chezmoi source 移除；同時 `90-prompt.ps1` 中 starship 的 shim-bypass 邏輯 SHALL 簡化為標準的 `starship init powershell` 呼叫。
+
+#### Scenario: 35-scoop-ssh-shims.ps1 不再存在於 source
+- **WHEN** chezmoi apply 執行
+- **THEN** target `~/Documents/PowerShell/_shared-profile.d/35-scoop-ssh-shims.ps1` 不存在（chezmoi 因 source 已移除而清理 target）
+
+#### Scenario: 90-prompt.ps1 starship 啟動使用標準寫法
+- **WHEN** PowerShell session 載入 `90-prompt.ps1`
+- **THEN** 透過 `Get-Command starship` 解析（會走 PATH，命中 `~/.local/bin/starship.exe`），呼叫 `starship init powershell --print-full-init` 並 `Invoke-Expression`，不再有 shim 路徑字串替換邏輯
+
+#### Scenario: 90-prompt.ps1 保留 OSC 9;9 directory tracking
+- **WHEN** PowerShell session 載入 `90-prompt.ps1`
+- **THEN** `Invoke-Starship-PreCommand` 函式仍被定義，OSC 9;12/9;9 escape sequence 仍輸出，Windows Terminal duplicate-pane 仍能繼承目錄
+
+### Requirement: Scoop 清理腳本
 
 `run_once_after_migrate-scoop-cleanup.ps1.tmpl` SHALL 在 Windows 上以單一「套件 → 移除理由」資料表驅動，卸載下列已改由 `.chezmoiexternal.toml` 或 OS 內建取代的 scoop 套件：
 
@@ -638,4 +380,78 @@ Windows 上 7z 的來源是 MSI（非單檔 binary），chezmoi-external 無法�
 #### Scenario: 移除理由於 apply 輸出可見
 - **WHEN** 腳本處理 `docker`
 - **THEN** 輸出含一行說明其移除理由（CLI 已改由 chezmoi-external 於 `~/.local/bin/docker.exe` 提供）的段落目的
+
+### Requirement: Windows 上的 CLI 工具由 chezmoi-external 提供
+
+Windows 上下列工具 SHALL 由 `.chezmoiexternal.toml` 下載 pinned 版本，落地於 `~/.local/bin/<tool>.exe`，不經由 Scoop：zellij、uv、ripgrep（`rg.exe`）、kubectl、kubelogin、yt-dlp、hugo、nexttrace、golangci-lint、docker、docker-compose、ffmpeg（含 `ffprobe.exe`、`ffplay.exe`）、dos2unix。各項的下載網址、asset 名稱、archive 內路徑與版本變數以 `.chezmoiexternal.toml` 為準。本要求只記載該檔看不出原因的約束：
+
+| 工具 | 約束 |
+|---|---|
+| hugo | 一律用 extended variant（含 SASS/SCSS），SHALL NOT 另裝 vanilla hugo |
+| kubectl | 來源為 Kubernetes 官方 CDN `dl.k8s.io`，版本以 `$kubectlVersion` pin |
+| kubelogin | 來源 SHALL 為 `int128/kubelogin`，SHALL NOT 用 `Azure/kubelogin`（後者為 Azure AD 專用、不含 kubectl plugin）。從 zip 根目錄抽 `kubelogin.exe`，並從同一個 zip 另抽一份為 `kubectl-oidc_login.exe`，以 kubectl plugin 命名慣例提供 `kubectl oidc-login` |
+| yt-dlp | 裸 `yt-dlp.exe`；版本為 CalVer `YYYY.MM.DD`，無 `v` prefix |
+| docker | 來源為 Docker Inc. 官方靜態映像 `download.docker.com`；只抽 `docker/docker.exe`，SHALL NOT 抽 `dockerd.exe` |
+| docker-compose | 裸 `docker-compose-windows-x86_64.exe`；URL tag 帶 `v` prefix |
+| golangci-lint | archive 內部路徑含版本字串，須與 url 用同一個 `$ver` 變數 |
+| ffmpeg | 三隻 binary 以 `archive-file` × 3 entries 共用同一個 zip URL。版本以 `$ffmpegTag`（dated autobuild tag）與 `$ffmpegAsset`（含 git-describe 後綴的 asset 檔名）pin；dated tag 與 `latest` rolling tag 的 asset 命名不同，SHALL NOT 用 `latest` |
+| dos2unix | 以 `archive-file` 只抽單檔 `bin/dos2unix.exe`；mac2unix、unix2dos、unix2mac 不抽 |
+
+#### Scenario: Windows 上下載 CLI 工具
+
+- **WHEN** chezmoi apply 在 Windows 執行
+- **THEN** 上列每個工具的 `~/.local/bin/<tool>.exe` SHALL 由 `.chezmoiexternal.toml` 落地並設為 executable
+
+#### Scenario: kubelogin 同時提供 kubectl plugin
+
+- **WHEN** chezmoi apply 在 Windows 執行
+- **THEN** `~/.local/bin/kubectl-oidc_login.exe` SHALL 存在
+- **AND** `kubectl plugin list` SHALL 列出 `kubectl-oidc_login`
+
+#### Scenario: dockerd.exe 不落地
+
+- **WHEN** chezmoi apply 在 Windows 執行
+- **THEN** `~/.local/bin/dockerd.exe` SHALL NOT 存在
+
+#### Scenario: SSH session 下可直接啟動
+
+- **WHEN** 經由 Tailscale + Win32-OpenSSH 連入 Windows，於 PowerShell 執行 `zellij`
+- **THEN** SHALL 解析到 `~/.local/bin/zellij.exe` 並正常啟動，不需要 PATH 重寫
+
+### Requirement: 已移出 Scoop 的工具不得再由 install 腳本經 Scoop 安裝
+
+Windows 上 `run_once_install-*.ps1.tmpl` SHALL NOT 呼叫 `Install-ScoopPackage` 或 `scoop install` 安裝下列工具：上一條要求列出的全部工具，以及下表各項。
+
+| 工具 | 現況 |
+|---|---|
+| curl | 由 Win10 build 17063+ 內建的 `C:\Windows\System32\curl.exe` 與 Git for Windows 自帶的 `<git>\mingw64\bin\curl.exe` 提供 |
+| wget | Windows 流程不呼叫 wget；`run_onchange_install-03-claude-config.sh.tmpl` 的 `curl \|\| wget` fallback 只在 Linux/macOS。需要者自行手動安裝 |
+| clink | 無流程呼叫 `clink autorun install`；starship 已由 PowerShell、Git Bash、zsh 的 init 取代 |
+| winget | 由 Win10 build 1809+ 與 Win11 內建的 `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` 提供 |
+| winget-ps | 無 PowerShell script 載入 `Microsoft.WinGet.Client` 或呼叫其 cmdlet；PowerToys CommandNotFound 模組不受影響 |
+| vim | 由 `.chezmoiexternal.toml` 整包安裝；install 腳本可保留註解指向 `run_once_after_migrate-scoop-cleanup.ps1.tmpl` |
+| 兩個 Nerd Font | 由 `.chezmoiexternal.toml` 與 `run_once_register-fonts.ps1.tmpl` 提供；`run_once_install-fonts.ps1.tmpl` 可保留註解標明此事 |
+| dark、vimtutor、lens | 軟脫管（soft-unmanage）：不再安裝，但既有安裝 SHALL NOT 被卸載 |
+
+Linux 與 macOS 上 curl 與 wget 的安裝 SHALL NOT 受本要求影響。
+
+#### Scenario: install 腳本不安裝表列工具
+
+- **WHEN** 在 Windows 上執行任一 `run_once_install-*.ps1.tmpl`
+- **THEN** 該腳本 SHALL NOT 對表列工具呼叫 `Install-ScoopPackage` 或 `scoop install`
+
+#### Scenario: 軟脫管工具的既有安裝保留
+
+- **WHEN** Windows 機器上已有 scoop 安裝的 dark、vimtutor 或 lens
+- **THEN** 任何腳本 SHALL NOT 卸載它們
+
+#### Scenario: OS 內建 winget 接手
+
+- **WHEN** 在 Win10 build 1809+ 或 Win11 上
+- **THEN** `winget.exe` SHALL 由 `%LOCALAPPDATA%\Microsoft\WindowsApps\` 解析，不需 scoop shim
+
+#### Scenario: Linux 與 macOS 不受影響
+
+- **WHEN** 在 Linux 或 macOS 上執行對應的 install 腳本
+- **THEN** curl 與 wget 的安裝流程 SHALL 照舊
 
