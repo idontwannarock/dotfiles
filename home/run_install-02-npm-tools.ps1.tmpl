@@ -1,6 +1,6 @@
 {{- if eq .chezmoi.os "windows" -}}
 # chezmoi run_ script — npm 全域工具安裝（Windows）
-# 需要 npm，由 install-01-runtimes 安裝
+# 需要 npm，由 install-01-nvm 安裝
 #
 # 用 run_（每次 apply 都重跑），而非 run_once_：Node runtime 一旦被換掉
 # （scoop→nvm 遷移、或 nvm 版本升級換成空的 global node_modules），舊 Node 底下

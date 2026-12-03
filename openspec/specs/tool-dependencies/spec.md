@@ -45,7 +45,7 @@ macOS 上 starship SHALL 由 `run_once_install-01-runtimes.sh.tmpl` 以 Homebrew
 - **THEN** `.chezmoiexternal.toml` 從 GitHub Release 下載 pinned 版本的 `starship-x86_64-pc-windows-msvc.zip`，抽出 `starship.exe` 至 `~/.local/bin/`，設為 executable
 
 #### Scenario: Windows 上 starship 不再經由 Scoop
-- **WHEN** 在 Windows 上的 `run_once_install-01-runtimes.ps1.tmpl` 執行
+- **WHEN** 在 Windows 上執行任一 `run_once_install-*.ps1.tmpl`
 - **THEN** 該腳本 SHALL NOT 呼叫 `Install-ScoopPackage "starship"`
 
 ### Requirement: Claude Code 安裝腳本支援全平台
@@ -430,7 +430,7 @@ Windows 上 `run_once_install-*.ps1.tmpl` SHALL NOT 呼叫 `Install-ScoopPackage
 | winget | 由 Win10 build 1809+ 與 Win11 內建的 `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` 提供 |
 | winget-ps | 無 PowerShell script 載入 `Microsoft.WinGet.Client` 或呼叫其 cmdlet；PowerToys CommandNotFound 模組不受影響 |
 | vim | 由 `.chezmoiexternal.toml` 整包安裝；install 腳本可保留註解指向 `run_once_after_migrate-scoop-cleanup.ps1.tmpl` |
-| 兩個 Nerd Font | 由 `.chezmoiexternal.toml` 與 `run_once_register-fonts.ps1.tmpl` 提供；`run_once_install-fonts.ps1.tmpl` 可保留註解標明此事 |
+| 兩個 Nerd Font | 由 `.chezmoiexternal.toml` 與 `run_once_register-fonts.ps1.tmpl` 提供 |
 | dark、vimtutor、lens | 軟脫管（soft-unmanage）：不再安裝，但既有安裝 SHALL NOT 被卸載 |
 
 Linux 與 macOS 上 curl 與 wget 的安裝 SHALL NOT 受本要求影響。
