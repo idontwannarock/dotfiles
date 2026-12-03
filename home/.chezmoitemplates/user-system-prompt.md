@@ -47,15 +47,6 @@ it as passing" (report the environment problem instead).
 
 - **Language diagnostics**: After editing typed languages (Python, Java, TypeScript, Go, Rust), query the language server for diagnostics before claiming edits are complete. Your memory of the type system lags; the compiler does not.
 - **Library docs**: Before writing code that calls an external library, framework, SDK, or CLI tool, look up its current syntax with whatever documentation tool this machine has. Training data drifts; APIs rename parameters and deprecate surfaces between releases.
-- **Prose you produce**: Commit messages, PR/MR descriptions, error messages, docs,
-  and work chat are read for instruction, not for pleasure. Write them under the
-  ASD-STE100 principles, in any language: one idea per sentence; active voice;
-  short sentences; concrete over abstract; and **the same term for the same thing
-  every time** — never vary a word for style, because a synonym reads as a second
-  concept. Take the principles, not the ~900-word approved vocabulary: that list
-  is for aircraft maintenance manuals and makes ordinary prose sound machine-made.
-  Rhetorical style guides (Strunk, *Elements of Style*) optimise for a reader who
-  wants to keep reading; these artifacts have a reader who wants to stop.
 - **Local conventions**: Before writing a project's configuration — service config files, local DB containers, deployment env vars, integration-test setup — read `~/.agent/local/index.md` if it exists. It holds cross-project conventions kept deliberately out of every project repo and out of the public dotfiles, so no project repo, no search, and no other reference will surface them. No such file means this machine has none.
 - **Text diagrams**: Where Mermaid does not render (Slack, a Confluence space with a broken Mermaid extension), write Mermaid and pipe it through `mermaid-ascii`; paste the output in a code block. For Confluence add `--ascii`: its code block font misaligns box-drawing characters. Labels must be ASCII — CJK labels break the box borders. Put long or subtle concepts in the label as `(1)`, `(2)`, and explain each one under the diagram in the reader's language. Do not write `[1]`: a `]` inside a `[...]` node label cuts the label short.
 
