@@ -71,13 +71,13 @@ function createnewlog {
         $watchStatus = $LASTEXITCODE
         if ($watchStatus -eq 0) { break }
 
-        $runState = gh -R $repo run view $runId --json status,conclusion --jq '.status + "/" + .conclusion'
+        $runState = gh -R $repo run view $runId --json status,conclusion --jq '.status + .conclusion'
         if ($LASTEXITCODE -eq 0) {
-            if ($runState -eq 'completed/success') {
+            if ($runState -eq 'completedsuccess') {
                 $watchStatus = 0
                 break
             }
-            if ($runState -like 'completed/*') {
+            if ($runState -like 'completed*') {
                 [Console]::Error.WriteLine("error: workflow run #$runId 失敗或被取消 (exit=$watchStatus) $runUrl")
                 $global:LASTEXITCODE = $watchStatus
                 return

@@ -112,14 +112,14 @@ createnewlog() {
         watch_status=$?
         [ "$watch_status" -eq 0 ] && break
 
-        run_state="$(gh -R "$repo" run view "$run_id" --json status,conclusion --jq '.status + "/" + .conclusion')"
+        run_state="$(gh -R "$repo" run view "$run_id" --json status,conclusion --jq '.status + .conclusion')"
         if [ $? -eq 0 ]; then
             case "$run_state" in
-                completed/success)
+                completedsuccess)
                     watch_status=0
                     break
                     ;;
-                completed/*)
+                completed*)
                     printf >&2 'error: workflow run #%s 失敗或被取消 (exit=%d) %s\n' "$run_id" "$watch_status" "$run_url"
                     return "$watch_status"
                     ;;

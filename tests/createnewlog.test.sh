@@ -88,9 +88,9 @@ run_case() {
 
 URL='https://github.com/idontwannarock/worklogs/actions/runs/101'
 
-run_case run-failed '1' 'completed/failure' nonzero 1 "$URL"
+run_case run-failed '1' 'completedfailure' nonzero 1 "$URL"
 run_case watch-502-then-ok '1\n0' 'FAIL' zero 2 -
-run_case watch-nonzero-run-succeeded '1' 'completed/success' zero 1 -
-run_case never-completes '1' 'in_progress/' nonzero 120 "$URL"
+run_case watch-nonzero-run-succeeded '1' 'completedsuccess' zero 1 -
+run_case never-completes '1' 'in_progress' nonzero 120 "$URL"
 
 exit "$FAILED"
