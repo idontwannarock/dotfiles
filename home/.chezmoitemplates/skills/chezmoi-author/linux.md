@@ -29,6 +29,10 @@ WSL-specific concerns (when they come up):
 
 `.gitattributes` enforces `.sh.tmpl` → LF. Shebang `#!/usr/bin/env bash` recommended for portability.
 
+## Wrapping a CLI in a Shell Function
+
+When a function wraps a CLI of the same name, do not test for the binary with `command -v <name>`. It reports what the name resolves to, which is the wrapper function itself, so it is always true. Run the binary and check for exit code 127 instead.
+
 ## Linux/WSL Checklist
 
 When changing Linux/WSL files, also verify:

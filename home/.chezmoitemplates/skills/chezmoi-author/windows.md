@@ -60,6 +60,14 @@ head -c 3 file.ps1 | xxd -p   # should print: efbbbf
 
 EOL normalization is independent of BOM (BOM is at byte 0, before any newline) — the two coexist fine. Ship `.ps1` without a BOM anyway; the repo strips them.
 
+## Wrapping a CLI in a pwsh Function
+
+The repo wraps an existing CLI in a shell function, not in a PATH shim. Three pwsh pitfalls:
+
+- `Get-Command <name> -CommandType Application` returns every same-name executable on PATH. Taking `.Source` of a multi-element result joins the paths into one string that cannot run. Add `Select-Object -First 1`.
+- Do not collect arguments with `[CmdletBinding()]` and `ValueFromRemainingArguments`. Named binding runs before remaining-argument collection, and common parameters accept prefix matches. The wrapped CLI's short flags then disappear: `-v` binds to `-Verbose`, and `-D <dir>` binds to `-Debug` and leaves `<dir>` orphaned. A bare function reads `$args` and binds nothing.
+- `Write-Host` writes to the information stream, so `2>` does not capture it. Write to `[Console]::Error` so the behaviour matches the bash side.
+
 ## Windows-Specific Checklist
 
 When changing Windows files, also verify:
