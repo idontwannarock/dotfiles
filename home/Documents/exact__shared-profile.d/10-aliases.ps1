@@ -57,11 +57,38 @@ function createnewlog {
         return
     }
 
+    # gh run watch 非零有兩種原因：run 失敗，或 GitHub API 暫時出錯（例如
+    # HTTP 502）。非零時用 gh run view 查 run 實際狀態：completed/success 視為
+    # 成功；completed/其他是真失敗；其餘（未完成、view 也失敗）等 5 秒重試，最多
+    # 120 次（約 10 分鐘）。
+    $runUrl = "https://github.com/$repo/actions/runs/$runId"
+    $watchStatus = 0
+    $attempt = 0
     Write-Host "==> 等待 workflow run #$runId 完成..." -ForegroundColor Cyan
-    gh -R $repo run watch $runId --exit-status
-    if ($LASTEXITCODE -ne 0) {
-        [Console]::Error.WriteLine("error: workflow run #$runId 失敗或被取消 (exit=$LASTEXITCODE)")
-        # $LASTEXITCODE 已經是 gh run watch 的退出碼，不需要覆寫
+    while ($attempt -lt 120) {
+        $attempt++
+        gh -R $repo run watch $runId --exit-status
+        $watchStatus = $LASTEXITCODE
+        if ($watchStatus -eq 0) { break }
+
+        $runState = gh -R $repo run view $runId --json status,conclusion --jq '.status + "/" + .conclusion'
+        if ($LASTEXITCODE -eq 0) {
+            if ($runState -eq 'completed/success') {
+                $watchStatus = 0
+                break
+            }
+            if ($runState -like 'completed/*') {
+                [Console]::Error.WriteLine("error: workflow run #$runId 失敗或被取消 (exit=$watchStatus) $runUrl")
+                $global:LASTEXITCODE = $watchStatus
+                return
+            }
+        }
+        Start-Sleep -Seconds 5
+    }
+
+    if ($watchStatus -ne 0) {
+        [Console]::Error.WriteLine("error: 無法確認 workflow run #$runId 是否完成（重試 $attempt 次仍失敗），請到 $runUrl 確認")
+        $global:LASTEXITCODE = $watchStatus
         return
     }
 

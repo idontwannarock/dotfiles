@@ -47,6 +47,7 @@ export VISUAL=vim
 - **不依賴環境變數**：完全不讀 `WORKLOGS_PATH` 或其他自訂變數
 - **不做本地 git 操作**：純粹觸發遠端 workflow，本地分支若需同步請自行 `cd` 到 worklogs repo 處理
 - **repo hardcoded**：`idontwannarock/worklogs` 直接寫死在函式內，與 worklog skills 在 CLAUDE.md 的設定一致
+- **API 暫時錯誤會重試**：`gh run watch` 非零時，函式以 `gh run view` 查 run 實際狀態。run 已成功就視為成功；run 失敗就退出非零；未完成或查詢失敗（例如 `HTTP 502`）就每 5 秒重試，最多 120 次（約 10 分鐘）。失敗訊息附 run URL
 
 前置條件：本機已安裝並登入 [`gh` CLI](https://cli.github.com/)（`gh auth login`）。
 

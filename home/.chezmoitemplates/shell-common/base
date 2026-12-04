@@ -97,11 +97,39 @@ createnewlog() {
         return 1
     fi
 
+    # `gh run watch` 非零有兩種原因：run 失敗，或 GitHub API 暫時出錯（例如
+    # HTTP 502）。非零時用 `gh run view` 查 run 實際狀態：completed+success 視為
+    # 成功；completed+其他是真失敗；其餘（未完成、view 也失敗）等 5 秒重試，最多
+    # 120 次（約 10 分鐘）。
+    local run_url="https://github.com/$repo/actions/runs/$run_id"
+    local attempt=0
+    local watch_status=0
+    local run_state=""
     printf '==> 等待 workflow run #%s 完成...\n' "$run_id"
-    gh -R "$repo" run watch "$run_id" --exit-status
-    local watch_status=$?
+    while [ "$attempt" -lt 120 ]; do
+        attempt=$((attempt + 1))
+        gh -R "$repo" run watch "$run_id" --exit-status
+        watch_status=$?
+        [ "$watch_status" -eq 0 ] && break
+
+        run_state="$(gh -R "$repo" run view "$run_id" --json status,conclusion --jq '.status + "/" + .conclusion')"
+        if [ $? -eq 0 ]; then
+            case "$run_state" in
+                completed/success)
+                    watch_status=0
+                    break
+                    ;;
+                completed/*)
+                    printf >&2 'error: workflow run #%s 失敗或被取消 (exit=%d) %s\n' "$run_id" "$watch_status" "$run_url"
+                    return "$watch_status"
+                    ;;
+            esac
+        fi
+        sleep 5
+    done
+
     if [ "$watch_status" -ne 0 ]; then
-        printf >&2 'error: workflow run #%s 失敗或被取消 (exit=%d)\n' "$run_id" "$watch_status"
+        printf >&2 'error: 無法確認 workflow run #%s 是否完成（重試 %d 次仍失敗），請到 %s 確認\n' "$run_id" "$attempt" "$run_url"
         return "$watch_status"
     fi
 
