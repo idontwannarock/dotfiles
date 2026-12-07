@@ -65,7 +65,7 @@
 # renovate: datasource=github-releases depName=zellij-org/zellij
 {{- $zellijVersion   := "0.46.1" }}
 # renovate: datasource=github-releases depName=astral-sh/uv
-{{- $uvVersion       := "0.13.10" }}
+{{- $uvVersion       := "0.13.12" }}
 # renovate: datasource=github-releases depName=jqlang/jq extractVersion=^jq-(?<version>.+)$
 {{- $jqVersion       := "1.8.2" }}
 # renovate: datasource=github-releases depName=BurntSushi/ripgrep
