@@ -106,7 +106,7 @@
 # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
 {{- $kubectlVersion      := "1.37.3" }}
 # renovate: datasource=github-releases depName=int128/kubelogin
-{{- $kubeloginVersion    := "1.36.4" }}
+{{- $kubeloginVersion    := "1.36.5" }}
 # renovate: datasource=github-releases depName=yt-dlp/yt-dlp versioning=loose
 {{- $ytdlpVersion        := "2026.11.23" }}
 # renovate: datasource=github-releases depName=gohugoio/hugo
