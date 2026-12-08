@@ -15,7 +15,7 @@
 #     or the Ghostex session ref to a state file; close reads it back.
 #
 # Every verb prints one result word or line on stdout and puts the reason for
-# a failure on stderr. See docs/user-scripts.md for the design notes.
+# a failure on stderr. See docs/user-scripts/agent-mux.md for the design notes.
 set -Euo pipefail
 
 STATE_DIR="${AGENT_MUX_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/agent-mux}"
