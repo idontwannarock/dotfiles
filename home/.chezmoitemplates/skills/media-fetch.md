@@ -19,7 +19,7 @@ media-fetch <url>
 
 Useful options: `--base-dir DIR` (default `~/archive/video`; the folder is `<base>/<site>/<upload date>-<id>/`), and `--no-video` to keep only
 the audio as `audio.mp3`. `media-fetch --help` lists them. The dotfiles repo's
-`docs/user-scripts.md` carries the design decisions and the traps.
+`docs/user-scripts/media.md` carries the design decisions and the traps.
 
 The script prints a manifest. `out_dir` is the folder. `video`, `audio`, `subtitles` and
 `thumbnail` name each file, or say `(none)`.

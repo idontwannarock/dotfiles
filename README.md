@@ -402,6 +402,6 @@ dotfiles/
 | [Windows SSH 與 junction](docs/windows-ssh-junction.md) | SSH session 走不進 junction 的根因，工具選型的第一道篩子 |
 | [Starship](docs/starship.md) | Starship prompt 設定 |
 | [終端機剪貼簿快捷鍵](docs/terminal-clipboard.md) | Windows Terminal 與 Ghostex 的複製貼上設定、實測結果與回復方式 |
-| [User Scripts](docs/user-scripts.md) | 手動執行的輔助腳本（scoop 更新、pwsh 換裝、SDKMAN 更新、YouTube 影片存檔轉逐字稿、跨模型 review 用的 agent 多工器 adapter） |
+| [User Scripts](docs/user-scripts.md) | 手動執行與 hook 呼叫的輔助腳本（scoop 更新、pwsh 換裝、SDKMAN 更新、影片存檔轉逐字稿、`.env` 備份還原、跨模型 review 用的 agent 多工器 adapter） |
 | [Vim](docs/vim.md) | Vim / IdeaVim 設定與快捷鍵 |
 | [開機後在背景啟動 WSL](docs/wsl-background-start.md) | 排程工作怎麼設，Ghostex 才連得到 WSL（不由 chezmoi 管理） |

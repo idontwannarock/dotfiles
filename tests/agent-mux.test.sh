@@ -4,7 +4,7 @@
 # Fake herdr and ghostex binaries stand in for the real ones. Each test sets
 # the reply a fake gives, runs agent-mux, and checks the result word and the
 # calls the fake received. The live round trips against a real herdr and a
-# real Ghostex are in docs/user-scripts.md; this file covers the decisions.
+# real Ghostex are in docs/user-scripts/agent-mux.md; this file covers the decisions.
 #
 # usage: sh tests/agent-mux.test.sh
 
