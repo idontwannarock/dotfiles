@@ -17,7 +17,7 @@
 
 `/handoff` 的輸出：
 
-- `~/.agent/handoffs/<repo-slug>/<YYYY-MM-DD-HHMM>__<slug>.md` — 簡短 checkpoint（≤50 行，以 references 為主，不重述既有 artifact）
+- `~/.agent/handoffs/<repo-slug>/<YYYY-MM-DD-HHMM>__<slug>.md` — 簡短 checkpoint（≤60 行，以 references 為主，不重述既有 artifact）
 - 印出該檔絕對路徑，以及可直接複製的 `/pickup <id> in <語言>` 指令（英文 session 不加後綴）
 
 落點在 `~/.agent/` 而非 repo 內或工具專屬 dotdir。副作用是不需要動 `.gitignore` — 檔案本來就不在 repo 裡。
@@ -28,7 +28,7 @@
 
 ### 待辦清單與封存
 
-這個目錄同時當待辦清單用：`/handoff-list` 列出未封存項，`/pickup` 在 `## Next steps` 全數達成後經使用者確認才把檔案 `mv` 進 `<repo-slug>/archive/`。規則見 [session-handoff spec](../openspec/specs/session-handoff/spec.md) 的「pickup 完成後提議封存」與「handoff-list 只列與標註」。舊的 `~/.local/state/handoffs/<repo-slug>/` 與 `<repo>/.claude/handoffs/` 仍會被 `pickup` 回退查找；新產出一律寫 `~/.agent/handoffs/`。
+這個目錄同時當待辦清單用：`/handoff-list` 列出未封存項，`/pickup` 在 `## Next steps` 全數達成後經使用者確認才把檔案 `mv` 進 `<repo-slug>/archive/`。`## Next steps` 每條有三種狀態：達成（附證據）、不再適用（只有使用者能宣告，方向改變時用）、未完成。全數達成或不再適用才提議封存；轉向的理由先寫進 memory。規則見 [session-handoff spec](../openspec/specs/session-handoff/spec.md) 的「pickup 完成後提議封存」與「handoff-list 只列與標註」。舊的 `~/.local/state/handoffs/<repo-slug>/` 與 `<repo>/.claude/handoffs/` 仍會被 `pickup` 回退查找；新產出一律寫 `~/.agent/handoffs/`。
 
 刻意不與 `finish-branch` 耦合：跨 repo 交接與 `code:review-architecture` 報告不對應任何分支，綁在一起會讓它們永遠無法封存。
 

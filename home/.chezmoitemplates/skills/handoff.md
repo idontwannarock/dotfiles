@@ -7,7 +7,7 @@ The location is user-level and AI-agnostic on purpose: a handoff produced by Cla
 ## Principles
 
 - **References over duplication.** Do not re-summarize content already captured in other artifacts -- PRDs, plans, ADRs, issues, commits, diffs, memory files, READMEs. List them by absolute path or URL with a one-line "why it matters". Re-summarizing wastes tokens both now (writing) and later (reading) when the next session could just open the source.
-- **Lean.** Target <= 50 lines total. If it reads like a report, cut it.
+- **Lean.** Target <= 60 lines total. If it reads like a report, cut it.
 - **A handoff carries the handover, not the knowledge.** What the next session must *do*, and where to *find* what it needs -- nothing else. Everything durable belongs in one of four homes, chosen by two axes (does it follow the *user* or the *project*; does it follow *every* machine or only *this* one):
 
   | | global (version-controlled, travels) | machine (this box only) |
@@ -27,8 +27,7 @@ Run these before composing:
 
 - Repo identity: `git rev-parse --path-format=absolute --git-common-dir`, minus its last component. If the command fails (not a git dir), fall back to `$PWD` -- a slug derived from a non-repo dir is fine. Always pass `--path-format=absolute`: without it git prints a path relative to the current directory, which resolves to the wrong repo the moment you use `-C`.
 - Branch: `git rev-parse --abbrev-ref HEAD` (skip if non-git).
-- Dirty state: `git status --porcelain` and `git diff --shortstat`.
-- Recent commits: `git log -3 --oneline`.
+- Dirty state: `git status --porcelain`.
 - Current task/todo list snapshot (if any is active).
 - What was being worked on in the last 2-3 turns.
 - Session language: the language this conversation has been conducted in (e.g. `zh-tw`, `ja`, `en`). It goes into the resume line so the next session starts in the same language instead of guessing.
@@ -75,9 +74,10 @@ The resume line at the foot of the file needs the same qualifier. `/pickup <ID>`
 Every handoff declares which of two kinds it is. The kind decides its lifecycle, and it is a declaration by the session writing the file -- never an inference from the filename by whoever reads it later.
 
 - **`succession`** -- the same line of work continues; you are handing off because this session's context ran out, not because the work changed. Set `supersedes:` to the ID of the handoff this session was picked up from.
-- **`task`** -- a distinct piece of outstanding work. Anything not resumed from a prior handoff is `task`. So is work that started from one but has since changed subject: the predecessor's next steps are still owed by somebody, and calling that succession would retire them.
+- **`succession` after a change of direction** -- this session was picked up from a handoff, and the user has said in this session that that file's remaining next steps no longer apply. The user's statement is the only thing that makes this a succession: the predecessor's steps are then not owed, so retiring it loses nothing. Set `supersedes:` to that file. Write what changed and why to its home (memory) first -- it leaves the todo list with the predecessor. Without the user's statement, a changed subject stays `task`.
+- **`task`** -- a distinct piece of outstanding work. Anything not resumed from a prior handoff is `task`. So is work that started from one but has since changed subject and the user has not dropped the predecessor's steps: those steps are still owed by somebody, and calling that succession would retire them.
 
-Derive it mechanically: if this session started with `/pickup <ID>` **and** the next steps you are about to write continue that file's next steps, it is `succession` with `supersedes: <ID>`. Otherwise it is `task` with no `supersedes`.
+Derive it mechanically: if this session started with `/pickup <ID>` **and** either the next steps you are about to write continue that file's next steps, or the user has said that file's remaining steps no longer apply, it is `succession` with `supersedes: <ID>`. Otherwise it is `task` with no `supersedes`.
 
 ### 3. Compose the file
 
@@ -129,8 +129,6 @@ supersedes: <predecessor ID, succession only -- omit the key entirely for task>
 
 - <PRD / plan / ADR / issue URL> -- <relevance>
 - <memory file absolute path> -- <relevance>
-- Recent commits: <`git log -3 --oneline` output>
-- This session diff: <`git diff --shortstat` output>
 
 ## Decisions made this session (load-bearing only)
 
@@ -194,6 +192,6 @@ Do not re-print the file content -- it is on disk.
 - **Don't** include commit SHAs or diff hunks inline -- `git log` / `git diff` are authoritative.
 - **Don't** ask clarifying questions before writing. Infer from conversation; if genuinely blocked, pick a reasonable slug and note the ambiguity in "Open / unresolved".
 - **Don't** write a "Resumption Prompt" section -- the file itself is the resumption artifact and `/pickup` reads it.
-- **Don't** mark a handoff `succession` because the slug matches, the topic feels continuous, or the directory is cluttered. The test is narrow: this session was picked up from that file and is still doing what that file asked.
+- **Don't** mark a handoff `succession` because the slug matches, the topic feels continuous, or the directory is cluttered. The test is narrow: this session was picked up from that file and is still doing what that file asked, or the user said that file's remaining steps no longer apply.
 - **Don't** leave an inventory (endpoint tables, dependency maps, batch plans) sitting in a `succession` handoff to be cited by its post-archive path. That trick works for a `task`, which is archived once with a human present; a `succession` is archived every round, and one round forgetting the citation loses it silently. Give it a real home first.
 - **Don't** write inside any tool-specific dotdir (`.claude/`, `.codex/`, etc.). The handoff must be tool-agnostic so any AI tool can pick it up.
