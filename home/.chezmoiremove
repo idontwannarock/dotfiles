@@ -1,15 +1,18 @@
-# Retired targets — chezmoi removes these on apply across all machines.
-# Deleting a source file does NOT remove its deployed target; list it here.
+# Retired targets that conflict with current behavior -- chezmoi removes these on
+# apply across all machines. Deleting a source file does NOT remove its deployed
+# target; list it here.
+#
+# List a target only if leaving it would load, run, or mislead: an overlapping
+# skill or command, a script that PATH can still reach, a stale doc that
+# contradicts a current rule, an active timer. An inert leftover (a data dir, an
+# unused binary, a config nobody reads) belongs in
+# .claude/skills/retire-leftovers/reference/removals.tsv instead.
 
 # The bare+worktree layout was retired 2026-09-04: too many footguns for the
 # isolation it bought. Linked worktrees off a normal repo stay supported.
 .claude/bare-worktree-workflow.md
 .codex/bare-worktree-workflow.md
 .agent/reference/bare-worktree
-
-# Stale/unused machine-local docs, never re-deployed
-.claude/reference.md
-.claude/worklog-config.md
 
 # Skills demoted to commands (source removed in 7a555e8 / cb28647 / 852cd89);
 # the deployed skill dirs lingered because .chezmoiremove did not exist yet.
@@ -37,23 +40,9 @@
 .claude/commands/code/review-full.md
 .claude/commands/code/review-codex.md
 
-# Retired SessionEnd cleanup hook — vestigial (SessionEnd fires unreliably so it
-# leaked anyway) and unnecessary (per-session caches are 7B, latest.cache fallback
-# covers reminders cross-session). Source removed; prune deployed copy everywhere.
-.claude/hooks/handoff-cleanup.sh
-
 # Retired context-usage reminder hook (compact is good enough; 40/70/90% nags
 # were noise). Source removed; prune deployed copy everywhere.
 .claude/hooks/handoff-reminder.sh
-
-# vim's runtime dir was renamed vimXX -> current by the mirror (mirror-externals.yml).
-# The vim external is a non-exact archive, so it never prunes the pre-mirror vim92/
-# left on machines that had vim before the migration. Retire it explicitly.
-.local/share/vim/vim92
-
-# superpowers unwired from dev-workflow (rework-dev-workflow-skills):
-# the Codex symlink installer was a machine-local helper; prune it everywhere.
-.agent/bin/install-superpowers-codex.sh
 
 # Stale unmanaged copy of dev-workflow-isolation.md (canonical: ~/.agent/reference/);
 # still carried the old superpowers skill name. Prune across machines.
@@ -76,20 +65,6 @@
 .claude/commands/ensure-openspec.md
 .claude/skills/dev-workflow/scripts
 
-# rtk 退役。它摘要 Bash tool 的輸出以省 token，但摘要會靜默扭曲結果——截斷過的
-# git status 讓 working tree 看起來乾淨、wc -l 對兩行檔案回傳 0——而看起來權威的
-# 錯誤輸出比沒有這個工具更糟。hook script、兩個 OS 的設定目錄、external 部署的
-# binary、以及 rtk 自己寫下的 runtime state 都要點名；跨 OS 路徑一律列出，該 OS
-# 上不存在時為 no-op。settings.json 的 PreToolUse 註冊另由 modify_ 腳本主動移除
-# （modify_ 是 patch 而非 render，停止寫入不會抹掉既有部署的舊值）。
-.claude/hooks/rtk-rewrite.sh
-.config/rtk
-AppData/Roaming/rtk
-AppData/Local/rtk
-.local/bin/rtk
-.local/bin/rtk.exe
-.cache/rtk-hook-version-ok
-
 # git command orphans. When git-amend / git-push were demoted from skills to
 # commands and later dropped altogether, .chezmoiremove named only the skill
 # paths (.claude/skills/git-*) -- the command files under .claude/commands/git/
@@ -102,14 +77,6 @@ AppData/Local/rtk
 .claude/commands/git/amend.md
 .claude/commands/git/push.md
 .claude/commands/git/undo.md
-
-# starship 的設定檔搬回 ~/.config/starship.toml（starship 唯一的預設路徑）。
-# 舊 source 部署到 ~/.config/starship/starship.toml，而 starship 從不讀那裡，
-# 也沒有任何地方設 STARSHIP_CONFIG — 也就是說 command_timeout 從搬進子目錄那天
-# 起就沒生效過。這台機器看起來正常，純粹因為 ~/.config/starship.toml 還留著一份
-# 未受管的舊副本；新機器 apply 後只會拿到全預設值。整個目錄點名移除，避免那份死
-# 檔繼續讓人以為設定有部署。
-.config/starship
 
 # codex-claude-parity, removed from source in 872d208 (2026-06-17) when the
 # Codex config was pointed at dev-workflow instead. .chezmoiremove already
@@ -166,23 +133,6 @@ AppData/Local/rtk
 # not exact_, so the deployed dir survives a source-side delete.
 .claude/skills/episodic-memory-usage
 
-# episodic-memory's derived data, and the last thing left in the superpowers dir.
-# The installer's cache loop only knows ~/.claude/plugins/cache/<marketplace>/<id>,
-# so it never saw this: 987M of conversation-archive plus 207M of embedding index,
-# measured with du on this machine before removal. Both are rebuildable copies of
-# ~/.claude/projects/, which is the real record and stays put.
-.config/superpowers
-
-# The last superpowers leftover. The retired workflow rerouted design docs and
-# plans here (~/.local/share/superpowers/<repo>/{plans,specs}/), so unlike the
-# plugin cache this held authored content, not machine output -- 14 design docs
-# across three repos, last written 2026-07-21. Checked before removing: every
-# doc has a successor change under its repo's openspec/changes/archive/ -- but
-# by a different name and not verbatim. These are the pre-OpenSpec drafts, so
-# what is archived is the decision, not this wording. Named here because it sits
-# under ~/.local/share, which no plugin-cleanup loop in install-03 looks at.
-.local/share/superpowers
-
 # verify-done and worktree, retired in this same branch. Neither lost content:
 # verify-done became the "Evidence before assertions" rule in the shared
 # user-system-prompt body, and worktree's two halves split into
@@ -200,41 +150,15 @@ AppData/Local/rtk
 # keepalive timer is disabled first by run_once_before_retire-gpg-cache-keepalive;
 # GnuPG itself is uninstalled by run_once_after_retire-gnupg (Windows). The stores
 # (~/.password-store, gopass) and ~/.gnupg are user data and are left alone.
-.local/bin/gpg-cache-warm
 .local/bin/gpg-cache-keepalive
-.local/bin/pinentry-timeout
 .config/systemd/user/gpg-cache-keepalive.service
 .config/systemd/user/gpg-cache-keepalive.timer
-.local/bin/gopass.exe
-
-# yt-transcribe split in two on 2026-10-12: media-fetch downloads, media-transcribe
-# reads the folder. The split lets a video be kept without a transcript, and lets a
-# transcript be made later without a second download.
-.local/bin/yt-transcribe
 
 # youtube-transcribe split on 2026-10-15: media-fetch keeps a video,
 # video-summary answers what a video says and calls media-fetch first.
 .claude/skills/youtube-transcribe
 .codex/skills/youtube-transcribe
 
-# cdp.py was retired 2026-10-21: playwright-cli attaches to the same CDP Chrome
-# and covers tabs, navigation, eval, and in-page fetch with the login cookies.
-.local/bin/cdp.py
-
 # coordinate was retired 2026-10-28. The user found little use for it.
 .claude/skills/coordinate
 .codex/skills/coordinate
-
-# jdtls (Eclipse JDT Language Server) removed entirely. Nothing uses it: the Claude
-# jdtls-lsp plugin is retired (its row stays in the retired-plugin table of
-# run_onchange_install-03-claude-config.{sh,ps1}.tmpl), and the bash wrapper was its
-# only consumer. The sources are gone, so the deployed copies must be pruned. Each
-# path is listed on both OSes; a path absent on the current OS is a no-op.
-#   .local/bin/jdtls      bash wrapper (deployed on Linux and Windows)
-#   .local/bin/jdtls.cmd  Windows PATHEXT twin (never deployed on Linux, so a no-op there)
-#   .local/opt/jdtls      Windows external, Wave 11 (~/.local/opt/jdtls)
-#   .local/share/jdtls    Linux install-03 target (Eclipse snapshot tarball)
-.local/bin/jdtls
-.local/bin/jdtls.cmd
-.local/opt/jdtls
-.local/share/jdtls
