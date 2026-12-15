@@ -65,7 +65,7 @@
 # renovate: datasource=github-releases depName=zellij-org/zellij
 {{- $zellijVersion   := "0.46.1" }}
 # renovate: datasource=github-releases depName=astral-sh/uv
-{{- $uvVersion       := "0.13.12" }}
+{{- $uvVersion       := "0.13.14" }}
 # renovate: datasource=github-releases depName=jqlang/jq extractVersion=^jq-(?<version>.+)$
 {{- $jqVersion       := "1.8.2" }}
 # renovate: datasource=github-releases depName=BurntSushi/ripgrep
@@ -104,15 +104,15 @@
 # 6 chezmoi-managed CLI tools migrated from Scoop to chezmoi-external.
 # Bump versions below and rerun `chezmoi apply` to upgrade.
 # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
-{{- $kubectlVersion      := "1.37.3" }}
+{{- $kubectlVersion      := "1.37.4" }}
 # renovate: datasource=github-releases depName=int128/kubelogin
 {{- $kubeloginVersion    := "1.36.5" }}
 # renovate: datasource=github-releases depName=yt-dlp/yt-dlp versioning=loose
 {{- $ytdlpVersion        := "2026.11.23" }}
 # renovate: datasource=github-releases depName=gohugoio/hugo
-{{- $hugoVersion         := "0.171.0" }}
+{{- $hugoVersion         := "0.172.1" }}
 # renovate: datasource=github-releases depName=nxtrace/NTrace-V1
-{{- $nexttraceVersion    := "1.7.6" }}
+{{- $nexttraceVersion    := "1.7.7" }}
 # renovate: datasource=github-releases depName=golangci/golangci-lint
 {{- $golangciLintVersion := "2.15.0" }}
 
@@ -303,7 +303,7 @@
 # graalvm-oracle-jdk were never migrated -- the Wave 10 script uninstalls them
 # (GraalVM CE 21 is frozen at 21.0.2; user does not need graalvm/native-image).
 # renovate: datasource=maven depName=org.apache.maven:maven-core
-{{- $mavenVersion := "3.10.2" }}
+{{- $mavenVersion := "3.10.3" }}
 # major segment of the archive path is derived so a 3->4 bump can't 404 (maven-3/ vs maven-4/)
 {{- $mavenMajor := $mavenVersion | splitList "." | first }}
 
