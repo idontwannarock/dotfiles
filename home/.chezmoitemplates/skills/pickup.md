@@ -45,23 +45,31 @@ That does not make a `succession` unfinishable. When the line of work genuinely 
 
 `~/.agent/handoffs/<repo-slug>/` doubles as a todo list, so a finished handoff has to leave it. Apart from a handoff with no nameable next steps, this is the only step in `pickup` that asks the user anything.
 
-Once **every** item under `## Next steps` has met its success criterion:
+A pickup often changes direction midway, so some items stop applying without ever being met. Each item under `## Next steps` is in exactly one of three states:
 
-1. List the items with the evidence for each -- the merged PR, the passing command and its output, the file that now exists. Evidence, not recollection.
+- **Met** -- its success criterion holds and you can point at evidence.
+- **Dropped** -- the user said it no longer applies. This is the user's call, never yours. It counts only when the user said so in this session, or names the item when answering the question in step 3. A new plan that looks like it replaces the item, topic drift, and your own reading that it became moot do not count. Record the user's reason in their words.
+- **Outstanding** -- anything else.
+
+**If the direction visibly changed and items are still outstanding**, ask once which of them still apply, naming them. This is a question about the items, not an archive offer; say nothing about archiving yet. The answer settles the items, and step 1 follows only if none is left outstanding.
+
+Once **every** item is met or dropped:
+
+1. List every item with its state: for a met item the evidence -- the merged PR, the passing command and its output, the file that now exists, never recollection; for a dropped item the user's stated reason. A handoff whose items are all dropped is still archivable.
 2. Move out whatever has to outlive the lookup. Archiving discards nothing, but only while something still points back:
-   - **Route each thing to its home, then cite it.** Decisions (why this path, what was deliberately not done) go to `{{ .n.memoryDir }}/<repo-slug>/`; recurring principles go to the project's `context/` or, if they hold for every project, to the dotfiles repo's `home/dot_agent/reference/`; non-public, site-specific conventions go to `~/.agent/local/`, deployed by a private workspace. The four homes and the axes that pick between them are in `handoff`'s Principles. Do this **before** the `mv` -- a ruling left in the handoff vanishes from every lookup the moment the file moves.
+   - **Route each thing to its home, then cite it.** Decisions (why this path, what was deliberately not done) go to `{{ .n.memoryDir }}/<repo-slug>/`; recurring principles go to the project's `context/` or, if they hold for every project, to the dotfiles repo's `home/dot_agent/reference/`; non-public, site-specific conventions go to `~/.agent/local/`, deployed by a private workspace. The four homes and the axes that pick between them are in `handoff`'s Principles. Do this **before** the `mv` -- a ruling left in the handoff vanishes from every lookup the moment the file moves. A direction change is itself a ruling: what changed and why goes to memory, or the archived file becomes the only trace of why the dropped items were dropped.
    - **Do not carry material forward in the successor instead.** That defers the loss by one round rather than preventing it, and a `succession` is archived every round with nobody watching.
    - **Durable reference material gets cited by its post-archive path.** Half a finished handoff is spent todos; the other half can be an inventory, a dependency map, a batch plan that the next several sessions still need. Have a living artifact -- a memory file, the project's `docs/` -- name it as `~/.agent/handoffs/<repo-slug>/archive/<ID>.md`, the path it will hold **after** the move, never the one it holds now. A citation written against the current path breaks in the same step that creates it.
-3. Ask whether to archive this handoff -- unless the user has a standing instruction to archive without asking (a per-repo memory, or something they said earlier in this session). A standing instruction replaces the question, never the evidence in step 1.
+3. Ask whether to archive this handoff -- unless the user has a standing instruction to archive without asking (a per-repo memory, or something they said earlier in this session). The question names every item you propose to treat as dropped, so the user can refuse any of them. A standing instruction replaces the question, never the evidence in step 1, and it never makes an item dropped.
 4. If the user agrees, `mv` the file to `~/.agent/handoffs/<repo-slug>/archive/<ID>.md`, creating the directory if missing. `<repo-slug>` is the directory the file was **resolved from** -- the repo the handoff is for -- which is not the current repo's slug when the cross-repo sweep found it. Archiving into the cwd's tree would lose the file from the only directory anyone will look in. The resolved directory is also the destination when the file came from one of the legacy locations -- archiving doubles as the migration out of them.
 
 Hard rules:
 
 - **Never `rm` a handoff.** Archiving is a move. In 2026-08-03 a session judged five handoffs "done" by how similar their slugs looked to finished work and deleted them; two had never been started. `~/.agent/handoffs/` is not under version control, so a wrong call there is unrecoverable, while a wrongly archived file costs one `mv` to bring back.
-- **Never decide "done" yourself.** Unmet or unverifiable criteria mean not done. If you cannot point at evidence for an item, say so and leave the file where it is.
+- **Never decide "done" yourself.** Unmet or unverifiable criteria mean not done. If you cannot point at evidence for an item, say so and leave the file where it is. The same holds for "dropped": you may propose it in a question, you may not assume it.
 - **Never move a handoff the user did not agree to move** -- including ones you noticed in the same directory while working. A standing instruction is agreement, and it covers only the handoff you just finished; it never reaches the neighbours. `handoff` step 4b is the one exception, and a narrow one: it moves exactly the file named in the new handoff's `supersedes` key, and nothing else.
 - **Never archive a `succession` from `pickup` because the round went well.** A round ending is not the line ending. The successor's `supersedes` retires this file; if you archive it here too, the `mv` fails or the file is gone before the successor names it.
-- **Say nothing about archiving while any item is outstanding.** A partially finished handoff is still live.
+- **Say nothing about archiving while any item is outstanding.** A partially finished handoff is still live. An item is outstanding until it is met or the user has dropped it.
 
 The archive lives in a subdirectory on purpose: resolution above only globs `<repo-slug>/*.md`, so archived files drop out of every lookup with no change to the matching logic. That is also why step 2 exists -- dropping out of every lookup is exactly what makes an unmoved decision unfindable.
 
