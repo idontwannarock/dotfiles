@@ -54,8 +54,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # get.chezmoi.io unpacks the Windows zip with `unzip`, which the
+      # windows-latest image no longer ships (exit 127 since image 20261207).
+      # Windows downloads the zip itself and unpacks it with Expand-Archive.
       - name: Install chezmoi
+        if: runner.os != 'Windows'
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+
+      - name: Install chezmoi (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo twpayne/chezmoi --pattern 'chezmoi_*_windows_amd64.zip' --dir "$env:RUNNER_TEMP"
+          Expand-Archive -Path "$env:RUNNER_TEMP/chezmoi_*_windows_amd64.zip" -DestinationPath "$HOME/.local/bin" -Force
 
       # Required, not optional. `.chezmoi.toml.tmpl` supplies [data] -- isWSL,
       # goMinVersion, the Go tarball pin -- and without a generated config those

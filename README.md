@@ -384,7 +384,8 @@ dotfiles/
 | [Agent 在 worktree 裡工作](docs/agent-worktree.md) | 三個 agent 各自怎麼把 session 搬進 worktree，以及誰搬不了 |
 | [Bash](docs/bash.md) | Bash 設定、worklogs、Windows Terminal 整合 |
 | [Claude agents 目錄](docs/claude-agents.md) | `exact_agents/` 的維護規則，以及為什麼只留一個 agent |
-| [Claude Code](docs/claude-code.md) | Claude Code 設定、plugins、目錄結構、UI 偏好 |
+| [Claude Code](docs/claude-code.md) | Claude Code 設定、plugins、目錄結構 |
+| [Claude Code：UI 偏好](docs/claude-ui-preferences.md) | `modify_settings.json.sh.tmpl` 寫入的 UI 設定的理由，以及同步不到的項目 |
 | [Claude Code：MCP server](docs/claude-mcp.md) | MCP 成本、scope，哪些 server 不放 user scope |
 | [Claude Code：模型與 effort](docs/claude-model-effort.md) | 主 session、subagent、advisor 的模型分工，effort 的全域與 repo 設定 |
 | [Claude Code：context 用量](docs/claude-context-budget.md) | Skill description 預算與 system prompt 佔用的量測與精簡 |

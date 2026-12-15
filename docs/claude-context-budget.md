@@ -97,3 +97,7 @@ find ~/.claude/projects -name '*.jsonl' -print0 \
 `enableArtifact = false` 讓 Artifact 工具不可用，預期同樣會把它的 schema 從 system prompt 移除。
 **尚未用旋鈕一的方法實測過 token 差額**，暫列為推論。
 差別是 Artifact 有專屬的設定 key，不必動 `permissions.deny`。
+
+### 字元語言對 token 的影響（次要）
+
+Claude tokenizer 對英文較友善（~0.25 tokens/char）、對中文較不友善（~0.6-1.0 tokens/char）。同義內容英文約省 30-50% tokens。但對少量 description 來說節省 token 數通常 < 0.05% of context，遠小於拉 budget 的成本。**不建議**為了省 budget 把中文 description 強制改英文，除非寫的是長 paragraph。
