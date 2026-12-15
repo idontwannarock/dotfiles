@@ -58,7 +58,7 @@ Claude 端是 command 的能力（`/handoff`、`/pickup`、`/code:review-archite
 `run_onchange_install-herdr-skill.sh.tmpl` 以 `herdr --skill` 取得本機 herdr 版本對應的 SKILL.md，
 同一份內容同時寫進 Claude 與 Codex 的 skill 目錄。該腳本寫入前會驗 description 有加
 引號，因為 Codex 的 YAML frontmatter parser 比 Claude 嚴格；驗不過就保留舊檔並警告。
-細節見 [claude-code.md](claude-code.md) 的「外部 skill：herdr」。
+細節見 [herdr.md](herdr.md) 的「skill 的同步機制」。
 
 #### WSL 的已登入 Chrome
 
