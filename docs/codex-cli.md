@@ -48,7 +48,7 @@ npm 版只是一層 Node wrapper，裡面跑的是同一個 `codex.exe`。換成
 
 Claude 端是 command 的能力（`/handoff`、`/pickup`、`/code:review-architecture`）在 Codex 一律包成 skill，部署到 `~/.codex/skills/<name>/`，與 Claude 共用 `.chezmoitemplates/skills/<name>.md` 的同一份 body —— 行為相同，只有 frontmatter 依各工具慣例不同。
 
-`confluence-team-doc` 也共用 body。它的團隊 space 座標在 skill 目錄下的 `.local/space.md`，不進版控，也不由 chezmoi 部署，所以每台機器的 Codex 端要自己建立這個檔。Codex 端的 `twg` 指令能否帶到 `TWG_COMMAND_SURFACE_RESTRICTION=basic-v1` 這個環境變數，目前未驗證。
+`confluence-team-doc` 也共用 body。它的團隊 space 座標在 `~/.agent/local/confluence-team-doc/space.md`，不進這個 public repo，Claude 與 Codex 讀同一份。檔案由 private workspace 的 `create_` 檔在缺檔時建立一次，之後不覆蓋。Codex 端的 `twg` 指令能否帶到 `TWG_COMMAND_SURFACE_RESTRICTION=basic-v1` 這個環境變數，目前未驗證。
 
 其中 `code:review-architecture` 的檔案方位與實跑經驗見 [claude-review.md](claude-review.md) 的 Arch Review 章節，行為契約見 [`openspec/specs/review-architecture/spec.md`](../openspec/specs/review-architecture/spec.md)。
 

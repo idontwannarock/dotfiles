@@ -2,7 +2,7 @@
 
 This file is the **authoritative** copy of the team space's document-classification and naming
 standard. Apply it directly — do NOT fetch Confluence to look it up. The human-facing mirror is
-the wiki page `📚 Team Confluence 使用指南` (page ID in `.local/space.md`); when this file
+the wiki page `📚 Team Confluence 使用指南` (page ID in `~/.agent/local/confluence-team-doc/space.md`); when this file
 changes, update that page too, but this file wins for tooling.
 
 ## Classification: ask two questions in order
@@ -35,7 +35,7 @@ Two rules that stop drift:
   Pre-existing mixed-case prefixes in the space (`[Postmortem]`, `[Guideline]`, `[Schedule]`) are
   migration debt — normalise to ALL-CAPS (`[POSTMORTEM]` …) when you next touch the page.
 - **[Project]** — product/project name. The space's actual project list is cached in
-  `.local/space.md`; it is not repeated here, because this file is version controlled and the
+  `~/.agent/local/confluence-team-doc/space.md`; it is not repeated here, because this file is version controlled and the
   portfolio is internal. Examples below use a neutral `Order Service` / `Notify Service`.
   A finer **sub-system or environment** scope may occupy this slot when it aids grouping:
   `[ARCH][LiveKit Prod]`, `[RUNBOOK][LiveKit Webhook Relay]`, `[RUNBOOK][LiveKit TLS]`
@@ -54,7 +54,7 @@ Two rules that stop drift:
   had two `[KB] <project>` pages holding report specs and service design; both were
   reclassified to `[ARCH]` on 2026-08-11. If a page under a `[KB]` heading states a fact
   that would be false for another service, it is ARCH.
-  General KB is **indexed on the KB index page** (`🧠 Knowledge Base 索引`, ID in `.local/space.md`,
+  General KB is **indexed on the KB index page** (`🧠 Knowledge Base 索引`, ID in `~/.agent/local/confluence-team-doc/space.md`,
   under folder 08) — the hub for KB, the way folder 07 hubs index project docs. The `[Topic]`
   bracket is the **grouping key**: it maps to an `<h2>` on that index page, so same-topic pages
   cluster. Folder 08 itself stays a flat pile until one `[Topic]` accumulates ~5 pages; only then
