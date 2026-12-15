@@ -268,37 +268,6 @@ func formatUltracodeBadge() string {
 	return cBold + cYellow + "⚡ultra" + cReset
 }
 
-// writeContextWindowCache 將 Claude Code 傳來的 context_window_size 寫成兩份
-// cache 檔供 UserPromptSubmit hook 取用：
-//   - session-<session_id>.cache — 精確匹配當前 session
-//   - latest.cache — 跨 session 的 fallback，永不清理；處理新 session 首個
-//     prompt 在 statusline 首次重繪前就進來、session-<id>.cache 尚未存在的情境
-//
-// 只在 size > 0 時寫；採 tmp+rename 避免部分寫。任何錯誤都靜默 —
-// 這是錦上添花的資料，失敗不該影響 statusline 顯示。
-func writeContextWindowCache(sessionID string, size int) {
-	if sessionID == "" || size <= 0 {
-		return
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return
-	}
-	dir := filepath.Join(home, ".cache", "claude-handoff")
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		return
-	}
-	payload := []byte(strconv.Itoa(size))
-	for _, name := range []string{"session-" + sessionID + ".cache", "latest.cache"} {
-		target := filepath.Join(dir, name)
-		tmp := target + ".tmp"
-		if err := os.WriteFile(tmp, payload, 0644); err != nil {
-			continue
-		}
-		_ = os.Rename(tmp, target)
-	}
-}
-
 func formatResetTime(epochSec int64) string {
 	remaining := time.Until(time.Unix(epochSec, 0))
 	if remaining <= 0 {
@@ -376,8 +345,6 @@ func main() {
 		usage := data.ContextWindow.CurrentUsage
 		totalTokens = usage.InputTokens + usage.CacheCreationInputTokens + usage.CacheReadInputTokens
 	}
-
-	writeContextWindowCache(data.SessionID, data.ContextWindow.ContextWindowSize)
 
 	// === 平行取得外部資訊 ===
 	var wg sync.WaitGroup

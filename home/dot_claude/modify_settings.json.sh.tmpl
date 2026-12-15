@@ -51,10 +51,10 @@
 # - env.TWG_COMMAND_SURFACE_RESTRICTION = "basic-v1"：讓 twg CLI 移除所有會扣
 #   Rovo credits 的指令與旗標。shell 端已由 shell-common/base 與 27-twg.ps1
 #   export；這裡補給不是從 shell 啟動的 Claude Code（IDE、桌面版）。
-# - hooks.UserPromptSubmit（註冊兩支階梯提醒：handoff-reminder.sh 看 context 用量、
-#   memory-index-reminder.sh 看該 repo MEMORY.md 索引的位元組數）。我們的那一筆
-#   放第一個，其餘 entries 保留（例如 Ghostex 的 agent-shell-notify.sh）；先移除
-#   含這兩支提醒的舊 entry，所以重複 apply 不會疊加。
+# - hooks.UserPromptSubmit（註冊 memory-index-reminder.sh，看該 repo MEMORY.md
+#   索引的位元組數）。我們的那一筆放第一個，其餘 entries 保留（例如 Ghostex 的
+#   agent-shell-notify.sh）；先移除含這支提醒與已退役 handoff-reminder 的舊 entry，
+#   所以重複 apply 不會疊加，舊機器上的 handoff-reminder 註冊也會被清掉。
 # - hooks.SessionStart（union-append claude-memory-seed；**不** hard-assign，
 #   以保留 herdr / agent-sessions 等工具於 runtime 註冊的 SessionStart entries）
 #
@@ -73,10 +73,6 @@
 # - hooks.PreToolUse 只**外科式**移除 rtk-rewrite 那一條（rtk 已退役——它摘要 Bash
 #   輸出，會靜默扭曲 git status / wc -l 的結果）；保留其餘 PreToolUse entries，
 #   陣列清空後連 key 一併 del，不留空殼。
-#
-# 注意：CLAUDE_HANDOFF_CONTEXT_WINDOW 故意**不**設 — 讓 statusline 寫的
-# per-session cache 成為主要來源；這個 env var 只保留給 debug/override 用
-# （需要時手動 export，不進 settings.json）。
 #
 # model 固定為 claude-sonnet-5-5。若某台機器要壓回 200K，在該 repo 的
 # .claude/settings.local.json 設 env.CLAUDE_CODE_DISABLE_1M_CONTEXT = "1"；
@@ -187,10 +183,6 @@ echo "$input" | jq \
         [
           {
             hooks: [
-              {
-                type: "command",
-                command: "bash ~/.claude/hooks/handoff-reminder.sh"
-              },
               {
                 type: "command",
                 command: "bash ~/.claude/hooks/memory-index-reminder.sh"
