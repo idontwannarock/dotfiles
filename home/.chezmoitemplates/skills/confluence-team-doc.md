@@ -2,7 +2,7 @@
 
 Orchestrate Confluence page creation in the team space — placement, title convention, ARCH/RUNBOOK split, cross-linking, project-hub indexing, and memory recording, in the correct order.
 
-**Which space, and its page IDs, live in `.local/space.md` — a machine-local file that is deliberately not in version control** (this skill ships in a public dotfiles repo; site host, `cloudId`, space key and the folder map are internal topology). Read it first. If it is absent, this machine has not been configured: ask the user for the space, then write the file — never inline the coordinates back into this skill or its references.
+**Which space, and its page IDs, live in `~/.agent/local/confluence-team-doc/space.md` — a machine-local file that is deliberately not in version control** (this skill ships in a public dotfiles repo; site host, `cloudId`, space key and the folder map are internal topology). Read it first. If it is absent, this machine has not been configured: ask the user for the space, then write the file — never inline the coordinates back into this skill or its references.
 
 The canonical **document-classification and naming standard** (the closed type vocabulary, the ARCH/KB/Hub decision rule, the `[TYPE][Project] Subject` grammar) lives locally in `references/doc-taxonomy.md` — apply it directly, never fetch Confluence to look it up. {{ .n.regNote }} This skill orchestrates the **order of operations** that uses those conventions correctly — especially the step every fresh agent forgets: **updating the index** (the project hub for project docs, the KB index page for general KB).
 
@@ -14,27 +14,28 @@ The canonical **document-classification and naming standard** (the closed type v
 | User asks 「建一個 ARCH 頁」/「建 RUNBOOK」/ create a page on team Confluence | **Use** |
 | Recording related to a project that already has a hub in the team space | **Use** |
 | Code comments / README / inline docs | Skip |
-| A Confluence space other than the one in `.local/space.md` | Skip — the conventions here assume that space's folder taxonomy |
+| A Confluence space other than the one in `~/.agent/local/confluence-team-doc/space.md` | Skip — the conventions here assume that space's folder taxonomy |
 | Single ad-hoc note, no naming convention, no hub | Skip |
 
 ## Space coordinates
 
 Everything site-specific — `cloudId`, space key, `spaceId`, homepage ID, the 00–99 category folder
 IDs, the KB index page, the template page IDs, and the cached per-project container IDs — lives in
-**`.local/space.md`**, next to this file. Read it at step 1.
+**`~/.agent/local/confluence-team-doc/space.md`**, next to this file. Read it at step 1.
 
 Why it is separate: this skill is published in a public dotfiles repo. The coordinates are a valid
-tenant identifier plus a map of internal systems, so they stay machine-local and untracked
-(`.chezmoiignore.tmpl` excludes the path, so `chezmoi add` on it is refused). Keep it that way —
-if you find yourself pasting a page ID or the site host into this file or `references/*`, stop.
+tenant identifier plus a map of internal systems, so they stay out of it. The private workspace seeds
+the file once and never overwrites it, because this skill writes corrected IDs back to it. The Claude and
+Codex copies of this skill read the same file. If you find yourself pasting a page ID or the site host
+into this file or `references/*`, stop.
 
 **Page IDs drift.** The cached container IDs are a convenience, not the source of truth: a single
 reorganisation on 2026-08-11 invalidated four of them, and nothing warns you — a stale ID either
 404s or, worse, resolves to a trashed page. Resolve by title with CQL whenever a lookup surprises
-you, and write the corrected ID back to `.local/space.md`:
+you, and write the corrected ID back to `~/.agent/local/confluence-team-doc/space.md`:
 
 ```
-space = "<key from .local/space.md>" AND title = "[PROJECT] <Name>"
+space = "<key from space.md>" AND title = "[PROJECT] <Name>"
 ```
 
 Most projects in the space already have a hub and category containers — search before assuming one
@@ -44,11 +45,11 @@ and create the container pattern.
 ## The orchestration
 
 ```
-1. Load conventions          — read `.local/space.md` for coordinates + doc-taxonomy/page-anatomy/workflow for rules
+1. Load conventions          — read `~/.agent/local/confluence-team-doc/space.md` for coordinates + doc-taxonomy/page-anatomy/workflow for rules
 2. Classify doc type         — apply doc-taxonomy.md (2-question rule + closed vocab); decide PAIR vs single
 3. Search for collisions     — CQL against the space (uniqueness rule)
 4. Confirm with user         — title + content depth via {{ .n.ask }}
-5. Create page(s)            — use the template page from `.local/space.md` as starting structure
+5. Create page(s)            — use the template page from `~/.agent/local/confluence-team-doc/space.md` as starting structure
 6. Cross-link the pair       — ARCH ↔ RUNBOOK info panels (if pair)
 7. Update the index          — project hub OR KB index. NON-SKIPPABLE. The recurring failure mode.
 8. Record in memory          — page IDs + URLs as a reference-* memory file
@@ -69,7 +70,7 @@ and create the container pattern.
 | Mistake | Why it happens | Fix |
 |---|---|---|
 | Forgetting to update project hub | Hub lives in a separate category folder; easy to miss after "page created" notification | Step 7 is non-skippable. Open the hub page and verify the new doc is listed before declaring done. |
-| Creating a general `[KB]` without registering it on the KB index | Step 7 reads as "project hub", and a general KB has no project — so the step gets silently skipped | The KB index page (ID in `.local/space.md`) IS the hub for general KB. Add the link under the matching `[Topic]` `<h2>` (create the `<h2>` if absent), then re-read to verify. Not done until it's listed. |
+| Creating a general `[KB]` without registering it on the KB index | Step 7 reads as "project hub", and a general KB has no project — so the step gets silently skipped | The KB index page (ID in `~/.agent/local/confluence-team-doc/space.md`) IS the hub for general KB. Add the link under the matching `[Topic]` `<h2>` (create the `<h2>` if absent), then re-read to verify. Not done until it's listed. |
 | Bundling ARCH+RUNBOOK into one page | Feels economical | Re-read `page-anatomy.md` §1 for the layering rationale; almost always two pages is correct. |
 | Omitting the project on a project-scoped sub-topic doc (`[ARCH] Profanity Filter`) | Works on single-project spaces, fails on team spaces | Project-scoped types (ARCH/API/RUNBOOK/DESIGN/POC/ROADMAP/REPORT/POSTMORTEM) MUST include project: `[ARCH][Order Service] Profanity Filter`. Exception: the project-level umbrella doc, where the subject IS the project (`[ARCH] Order Service`). General types (KB/GUIDELINE/SCHEDULE) OMIT project — see doc-taxonomy.md. |
 | Inventing a prefix or mixing case (`[Postmortem]`, `[Report]`) | No canonical list in view | Vocabulary is closed & ALL-CAPS; pick from doc-taxonomy.md. Add a new type by editing that file first. |
