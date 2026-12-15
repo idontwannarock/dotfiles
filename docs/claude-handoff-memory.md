@@ -4,36 +4,14 @@
 
 ## Handoff 機制
 
-切換 session 時的無縫接續機制。由 skill、hook、statusline 三者配合：
+切換 session 時的無縫接續機制。由 `handoff`／`pickup` skill 負責。沒有自動提醒：舊的 context 40/70/90% 提醒 hook 已退役，因為 compact 已足以撐住單一 session；要交接時由使用者主動呼叫 `/handoff`。
 
 ### 組件
 
 | 角色 | 檔案 | 觸發 |
 |---|---|---|
-| Command / Skill | `dot_claude/commands/handoff.md.tmpl`＋ `dot_codex/skills/handoff/`；共用 body 在 `.chezmoitemplates/skills/handoff.md` | `/handoff`、「切 session」、reminder 後確認 |
+| Command / Skill | `dot_claude/commands/handoff.md.tmpl`＋ `dot_codex/skills/handoff/`；共用 body 在 `.chezmoitemplates/skills/handoff.md` | `/handoff`、「切 session」 |
 | 復原端 | `dot_claude/commands/pickup.md.tmpl` ＋ `dot_codex/skills/pickup/`；共用 body 在 `.chezmoitemplates/skills/pickup.md` | `/pickup <id>`；無參數則取最新一份 |
-| 提醒 hook | `dot_claude/hooks/executable_handoff-reminder.sh` | UserPromptSubmit；context 達 40/70/90% 各提醒一次 |
-| Cache writer | `tools/statusline/statusline.go` 的 `writeContextWindowCache()` | 每次 statusline 渲染 |
-| 註冊 | `dot_claude/modify_settings.json.sh.tmpl` jq patch | chezmoi apply 時生效 |
-
-### 資料流
-
-Statusline 每次渲染寫兩份 cache（`context_window_size > 0` 時）：
-
-- `~/.cache/claude-handoff/session-<id>.cache` — 精確匹配當前 session
-- `~/.cache/claude-handoff/latest.cache` — 跨 session fallback，永不清理
-
-Reminder hook 解析當前 context 使用率的順序：
-
-1. `$CLAUDE_HANDOFF_CONTEXT_WINDOW` env var（debug/override 專用）
-2. `session-<id>.cache`（主要）
-3. `latest.cache`（跨 session fallback）
-4. Model name mapping → 200000
-5. Default 200000
-
-`latest.cache` 存在的原因：新 session 的首個 prompt 在 statusline 首次重繪前就進來時，`session-<id>.cache` 尚未寫出，靠它避免誤觸發 200k fallback。
-
-Per-session 的 `session-<id>.cache` / `reminded-*` 哨兵刻意**不清理**：檔案僅 7B、以 session-id 命名永不撞號，留著無害；過去的 SessionEnd 清理 hook 因 SessionEnd 觸發不可靠（terminal 直接關、crash 都不跑）本就會洩漏，已移除。
 
 ### 產出與共用約定
 
@@ -53,11 +31,6 @@ Per-session 的 `session-<id>.cache` / `reminded-*` 哨兵刻意**不清理**：
 這個目錄同時當待辦清單用：`/handoff-list` 列出未封存項，`/pickup` 在 `## Next steps` 全數達成後經使用者確認才把檔案 `mv` 進 `<repo-slug>/archive/`。規則見 [session-handoff spec](../openspec/specs/session-handoff/spec.md) 的「pickup 完成後提議封存」與「handoff-list 只列與標註」。舊的 `~/.local/state/handoffs/<repo-slug>/` 與 `<repo>/.claude/handoffs/` 仍會被 `pickup` 回退查找；新產出一律寫 `~/.agent/handoffs/`。
 
 刻意不與 `finish-branch` 耦合：跨 repo 交接與 `code:review-architecture` 報告不對應任何分支，綁在一起會讓它們永遠無法封存。
-
-### 設定需求
-
-- `jq` 必須安裝（hooks 依賴）
-- `CLAUDE_HANDOFF_CONTEXT_WINDOW` env var **不要**放進 settings.json — 會破壞 cache-first 的動態性（每次都走 env 就不會讀 cache）
 
 ## Auto-memory 索引提醒
 
@@ -79,4 +52,4 @@ Per-session 的 `session-<id>.cache` / `reminded-*` 哨兵刻意**不清理**：
 ### 兩個實作上的坑
 
 - `claude-memory-seed where` 印的是**字面的 `~`**。bash 不展開變數裡的 tilde，不手動展開的話 `-f` 測試必然為假，hook 會完全靜默地永遠不觸發。
-- sentinel 綁 `(session_id, tier)`，與 `handoff-reminder` 共用 `~/.cache/claude-handoff/`。同一個 session 跨越同一階只講一次。
+- sentinel 綁 `(session_id, tier)`，放在 `~/.cache/claude-handoff/`（目錄名是舊 handoff 提醒留下的）。同一個 session 跨越同一階只講一次。

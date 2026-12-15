@@ -34,7 +34,7 @@ Ghostex 安裝 Claude Code hooks 時，會改 `settings.json` 的兩個地方：
 `modify_settings.json.sh.tmpl` 保留這兩個改動：
 
 - `statusLine.command` 已包含我們的 statusline 路徑 → 保留不動。不包含 → 改回我們的 statusline。
-- `UserPromptSubmit` 只管理含 `handoff-reminder` 與 `memory-index-reminder` 的那一筆，其他 entries 保留。
+- `UserPromptSubmit` 只管理含 `memory-index-reminder`（與已退役的 `handoff-reminder`）的那一筆，其他 entries 保留。
 
 Ghostex 移除 hooks 時會自己還原 statusLine，下次 apply 也不會留下殘骸。
 

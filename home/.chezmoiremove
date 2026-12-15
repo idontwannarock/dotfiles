@@ -42,6 +42,10 @@
 # covers reminders cross-session). Source removed; prune deployed copy everywhere.
 .claude/hooks/handoff-cleanup.sh
 
+# Retired context-usage reminder hook (compact is good enough; 40/70/90% nags
+# were noise). Source removed; prune deployed copy everywhere.
+.claude/hooks/handoff-reminder.sh
+
 # vim's runtime dir was renamed vimXX -> current by the mirror (mirror-externals.yml).
 # The vim external is a non-exact archive, so it never prunes the pre-mirror vim92/
 # left on machines that had vim before the migration. Retire it explicitly.

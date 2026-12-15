@@ -94,4 +94,4 @@ agent 與 skill 的 `description` 會**預載入每個 session** 的 system prom
 
 ### 維護備註
 
-- Per-session cache（`session-<id>.cache`、`reminded-<id>-<tier>`）無自動清理機制；單檔 7B、無功能影響。真要清空可手動 `rm ~/.cache/claude-handoff/session-* ~/.cache/claude-handoff/reminded-*`（保留 `latest.cache`）。
+- `~/.cache/claude-handoff/` 內舊的 `session-*`、`reminded-*`、`latest.cache` 是已退役的 handoff 提醒留下的殘檔，可手動 `rm`；現在只有 `memory-index-*` 哨兵還在用。
