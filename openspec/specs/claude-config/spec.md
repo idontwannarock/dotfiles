@@ -174,7 +174,7 @@ Windows 特有的 hook 路徑修復（cygpath workaround）與 BOM 清除 SHALL 
 
 刪除 SHALL 為**外科式**——以 `map(select(... | not))` 只濾掉目標 hook 的條目，SHALL NOT 整體覆寫或 `del` 掉該 hook key，因為 plugin 與其他工具可能於 runtime 在同一個 key 下註冊條目。當外科式移除後陣列為空時，該 key SHALL 被 `del` 掉，以免留下空陣列。
 
-hook script 本身的部署路徑另 SHALL 依「退役的 Claude command 由 .chezmoiremove 跨機器修剪」於 `home/.chezmoiremove` 點名；兩者缺一都會留下殘骸——只刪 script 會留下指向不存在檔案的註冊，只刪註冊會留下孤兒 script。
+hook script 本身的部署路徑另 SHALL 列入 `retire-leftovers` skill 的 `reference/removals.tsv`：註冊已被移除後，script 不會再被執行，屬惰性殘留物。兩者缺一都會留下殘骸——只刪 script 會留下指向不存在檔案的註冊，只刪註冊會留下孤兒 script。
 
 #### Scenario: 退役的 rtk PreToolUse 註冊被移除
 - **WHEN** 機器的 `settings.json` 內含 command 為 `bash ~/.claude/hooks/rtk-rewrite.sh` 的 `PreToolUse` 條目且執行 chezmoi apply
@@ -193,17 +193,17 @@ hook script 本身的部署路徑另 SHALL 依「退役的 Claude command 由 .c
 - **THEN** 產出的 `settings.json` SHALL NOT 含 `hooks.PreToolUse` key
 
 ### Requirement: 退役的 hook script 與其設定目錄一併修剪
-`~/.claude/hooks/` 與工具自有的設定目錄（如 `~/.config/<tool>/`、Windows 的 `~/AppData/Roaming/<tool>/`）皆非 `exact_` 管理，刪除 source 不會移除已部署的 target。退役一個工具時，其 hook script、設定目錄、以 external 部署的 binary，以及該工具寫下的 runtime state SHALL 於 `home/.chezmoiremove` 中點名。
+`~/.claude/hooks/` 與工具自有的設定目錄（如 `~/.config/<tool>/`、Windows 的 `~/AppData/Roaming/<tool>/`）皆非 `exact_` 管理，刪除 source 不會移除已部署的 target。退役一個工具時，其 hook script、設定目錄、以 external 部署的 binary，以及該工具寫下的 runtime state SHALL 被列入 `retire-leftovers` skill 的 `reference/removals.tsv`；它們在註冊移除後不再被載入或執行。若其中某個目標仍會被載入、執行或誤導，SHALL 改於 `home/.chezmoiremove` 點名。
 
-跨 OS 的路徑 SHALL 一律列出而不加 template 條件判斷：移除該 OS 上不存在的路徑為 no-op，條件判斷只增加閱讀成本。
+跨 OS 的路徑 SHALL 一律列出而不加 template 條件判斷：該 OS 上不存在的路徑不會出現在 `retire.sh list`，條件判斷只增加閱讀成本。
 
-#### Scenario: rtk 的部署檔案跨機器移除
-- **WHEN** 機器上存在 `~/.claude/hooks/rtk-rewrite.sh`、`~/.config/rtk/`、`~/AppData/Roaming/rtk/` 或 `~/.local/bin/rtk[.exe]` 之任一且執行 chezmoi apply
-- **THEN** 存在的路徑被移除
+#### Scenario: rtk 的殘留檔被列為待清理
+- **WHEN** 機器上存在 `~/.claude/hooks/rtk-rewrite.sh`、`~/.config/rtk/`、`~/AppData/Roaming/rtk/` 或 `~/.local/bin/rtk[.exe]` 之任一，且執行 `retire.sh list`
+- **THEN** 存在的路徑被列出，使用者確認後由 `retire.sh apply` 移入垃圾桶
 
 #### Scenario: 不存在的跨 OS 路徑不造成失敗
-- **WHEN** 在 Linux 上 apply，而 `.chezmoiremove` 列有 `AppData/Roaming/rtk`
-- **THEN** apply 正常完成，該條目為 no-op
+- **WHEN** 在 Linux 上執行 `retire.sh list`，而清單列有 `AppData/Roaming/rtk`
+- **THEN** 該條目不出現在輸出，指令正常完成
 
 ### Requirement: install 腳本在嚴格錯誤模式下不因 plugin 指令的 stderr 中斷
 `run_onchange_install-03-claude-config.ps1.tmpl` 在 `$ErrorActionPreference = "Stop"` 下執行。PowerShell 的 `2>&1` 會將 native command 的 stderr 逐行轉為 `ErrorRecord`，在 `Stop` 下構成 terminating error。因此所有以 `2>&1` 重導向輸出的 `claude` 指令 SHALL 以 `$ErrorActionPreference = "Continue"` / `"Stop"` 包夾，使其 stderr 不致中斷腳本。

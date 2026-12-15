@@ -1,0 +1,27 @@
+# Inert leftovers of retired features. Nothing loads, runs or reads them, so they
+# stay out of home/.chezmoiremove (which holds only entries that conflict with
+# current behavior). Format: path relative to $HOME, a TAB, the reason.
+.claude/reference.md	stale machine-local doc, never re-deployed
+.claude/worklog-config.md	stale machine-local doc, never re-deployed
+.claude/hooks/handoff-cleanup.sh	retired SessionEnd cleanup hook; the registration is gone
+.local/share/vim/vim92	pre-mirror vim runtime dir, replaced by "current"
+.agent/bin/install-superpowers-codex.sh	machine-local helper of the retired superpowers workflow
+.claude/hooks/rtk-rewrite.sh	rtk retired; the PreToolUse registration is removed by modify_settings
+.config/rtk	rtk retired
+AppData/Roaming/rtk	rtk retired (Windows)
+AppData/Local/rtk	rtk retired (Windows)
+.local/bin/rtk	rtk retired
+.local/bin/rtk.exe	rtk retired (Windows)
+.cache/rtk-hook-version-ok	rtk retired; runtime state
+.config/starship	old starship config dir; starship only reads ~/.config/starship.toml
+.config/superpowers	episodic-memory archive and embedding index; rebuildable from ~/.claude/projects/
+.local/share/superpowers	pre-OpenSpec design drafts; every doc has a successor change in an archive
+.local/bin/gpg-cache-warm	gpg/pass stack retired
+.local/bin/pinentry-timeout	gpg/pass stack retired
+.local/bin/gopass.exe	gpg/pass stack retired (Windows)
+.local/bin/yt-transcribe	split into media-fetch and media-transcribe
+.local/bin/cdp.py	retired; playwright-cli replaces it
+.local/bin/jdtls	jdtls removed entirely
+.local/bin/jdtls.cmd	jdtls removed entirely (Windows)
+.local/opt/jdtls	jdtls removed entirely (Windows external)
+.local/share/jdtls	jdtls removed entirely (Linux install)

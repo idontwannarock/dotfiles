@@ -35,6 +35,8 @@ on:
       # touches that tree — and on CI, silence and passing are indistinguishable.
       - 'openspec/specs/**'
       - 'context/**'
+      # retire-leftovers.test.sh drives this skill's script.
+      - '.claude/skills/retire-leftovers/**'
       - '.github/workflows/test-shell.yml'
   workflow_dispatch:
 
