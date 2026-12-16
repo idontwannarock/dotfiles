@@ -2,12 +2,12 @@
 
 ## Windows and WSL
 
-| Shortcut | Windows Terminal | Ghostex terminal |
-| --- | --- | --- |
-| Ctrl+Shift+C | Copy terminal selection | Copy terminal selection |
-| Ctrl+Shift+V | Paste clipboard text | Paste clipboard text |
-| Ctrl+C | Forward to the inner program | Keep existing interruption behavior |
-| Ctrl+V | Forward to the CLI image-paste handler | Paste clipboard images as links; otherwise forward the key |
+| Shortcut | Windows Terminal | Ghostex terminal | Rex |
+| --- | --- | --- | --- |
+| Ctrl+Shift+C | Copy terminal selection | Copy terminal selection | Copy terminal selection |
+| Ctrl+Shift+V | Paste clipboard text | Paste clipboard text | Paste clipboard text |
+| Ctrl+C | Forward to the inner program | Keep existing interruption behavior | Forward to the inner program (not verified) |
+| Ctrl+V | Forward to the CLI image-paste handler | Paste clipboard images as links; otherwise forward the key | Forward to the CLI image-paste handler (not verified) |
 
 Windows Terminal no longer uses Ctrl+C to copy selected text. Use Ctrl+Shift+C.
 Ctrl+C reaches the inner program even when Windows Terminal has a selection.
@@ -28,6 +28,22 @@ expected. A path alone does not prove that the CLI can read the image.
 on Windows. It explicitly unbinds Ctrl+C/V so built-in defaults do not intercept
 them. It merges managed shortcuts and action definitions while retaining
 unrelated entries. The script does not configure Ghostex or Herdr.
+
+Rex is configured by hand, not by chezmoi. Its `config.ini` is at
+`%LOCALAPPDATA%\Superlogical\Rex\config.ini` and says it will be replaced by
+server-side Lua and JSON settings. Set these keys there to match Windows Terminal:
+
+```ini
+font_family = CaskaydiaCove Nerd Font Mono
+font_size = 13            # pt; Ghostex's 17 is px, the same visual size
+copy_on_select = false
+[keybinds]
+terminal_copy = super+shift+c
+terminal_paste = super+shift+v, shift+insert
+```
+
+`super` is Ctrl on Windows. Rex reloads `config.ini` without a restart. Add a
+chezmoi `modify_` script only after Rex's new settings format is stable.
 
 Before applying on another machine, back up Windows Terminal's `settings.json`.
 Test a URL and multiline text without submitting the prompt. Paste a
