@@ -33,8 +33,33 @@ fail() {
 [ "$(head -n 1 "$template")" = "$guard" ] || fail "first line is not the native-Linux guard: $guard"
 [ "$(tail -n 1 "$template")" = '{{ end -}}' ] || fail "last line does not close the guard"
 
-# Expand the one fixed fragment without chezmoi; the separate Render templates
-# workflow exercises the real engine on Linux, macOS and Windows.
+# --- the real chezmoi engine, where there is one -------------------------------
+# The Render templates workflow does NOT cover this script's body: no GitHub runner has
+# a ptyxis binary, so `lookPath "ptyxis"` is false there and the body renders empty in
+# all three cells. Only this section and the hand-render below exercise the guard and
+# the body. It needs a Linux host and chezmoi, so it is skipped (and says so) elsewhere.
+if [ "$(uname -s)" = Linux ] && command -v chezmoi >/dev/null 2>&1; then
+    stub_bin="$tmp/ptyxis-bin"
+    mkdir -p "$stub_bin"
+    printf '#!/bin/sh\nexit 0\n' >"$stub_bin/ptyxis"
+    chmod +x "$stub_bin/ptyxis"
+    engine() {
+        PATH="$1:$PATH" chezmoi --config "$tmp/no-config.toml" --source "$repo_root/home" execute-template \
+            --override-data "{\"isWSL\":$2}" <"$template"
+    }
+    native=$(engine "$stub_bin" false 2>&1) || fail "engine: native-Linux render failed: $native"
+    [ -n "$native" ] || fail "engine: renders empty on native Linux with ptyxis on PATH"
+    printf '%s\n' "$native" >"$tmp/engine.sh"
+    bash -n "$tmp/engine.sh" || fail "engine: native-Linux render is not valid bash"
+    [ -z "$(engine "$stub_bin" true 2>&1)" ] || fail "engine: renders on WSL (isWSL=true); the guard leaked"
+    if ! command -v ptyxis >/dev/null 2>&1; then
+        [ -z "$(engine "$tmp/none" false 2>&1)" ] || fail "engine: renders without a ptyxis binary on PATH"
+    fi
+else
+    printf 'skip: engine render (needs Linux and chezmoi)\n'
+fi
+
+# Expand the one fixed fragment without chezmoi, so the scenarios below run anywhere.
 while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in
         "$guard"|'{{ end -}}') ;;
