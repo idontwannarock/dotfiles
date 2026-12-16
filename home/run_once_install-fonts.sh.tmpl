@@ -24,6 +24,11 @@ log_section "install the terminal fonts referenced by the Windows Terminal / she
 brew_install_cask font-caskaydia-cove-nerd-font
 brew_install_cask font-jetbrains-mono
 
+{{- else if and (not .isWSL) (lookPath "ptyxis") }}
+
+log_section "report font sources -- native Linux desktop: .chezmoiexternal.toml installs them, not this script"
+log_skip "[fonts] installed by .chezmoiexternal.toml; Ptyxis is set by run_onchange_after_configure-ptyxis-font"
+
 {{- else }}
 
 log_section "report font sources -- on Linux/WSL the host OS terminal owns fonts, not this shell"

@@ -18,6 +18,8 @@ on:
       - 'home/run_install-04-codex-plugins.ps1.tmpl'
       # workspaces.test.sh renders this script with the log.sh fragment.
       - 'home/run_after_workspaces.sh.tmpl'
+      # ptyxis-font.test.sh renders this script with the log.sh fragment.
+      - 'home/run_onchange_after_configure-ptyxis-font.sh.tmpl'
       - 'home/.chezmoitemplates/scripts/log.sh'
       # skill-name-map-axis.test.sh and codex-plugin-installer.test.sh read these two.
       - 'home/.chezmoitemplates/user-system-prompt.md'
