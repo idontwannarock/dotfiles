@@ -13,7 +13,7 @@ self_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 repo_root=$(dirname "$self_dir")
 template="$repo_root/home/run_onchange_after_configure-ptyxis-font.sh.tmpl"
 log_fragment="$repo_root/home/.chezmoitemplates/scripts/log.sh"
-guard='{{- if and (eq .chezmoi.os "linux") (not .isWSL) -}}'
+guard='{{- if and (eq .chezmoi.os "linux") (not .isWSL) (lookPath "ptyxis") -}}'
 
 command -v bash >/dev/null 2>&1 || { printf 'FATAL: bash is required\n' >&2; exit 1; }
 [ -f "$template" ] || { printf 'FAIL: missing %s\n' "$template" >&2; exit 1; }
@@ -156,6 +156,15 @@ run_case no-font FONT_MISSING=1
 [ "$rc" -eq 0 ] || fail "no-font: exit $rc"
 no_sets || fail "no-font: selected a font fontconfig cannot find"
 printf '%s' "$out" | grep -q 'not found by fontconfig' || fail "no-font: no warning printed"
+# run_onchange_ will not retry on a plain apply, so the warning must carry the commands.
+printf '%s' "$out" | grep -q "gsettings set org.gnome.Ptyxis font-name" || fail "no-font: no manual command printed"
+printf '%s' "$out" | grep -q "again" && fail "no-font: tells the user to apply again, which will not re-run the script"
+
+# --- 5b. no Ptyxis schema AND no font: a box with nothing to configure must stay quiet
+run_case no-schema-no-font SCHEMA_MISSING=1 FONT_MISSING=1
+[ "$rc" -eq 0 ] || fail "no-schema-no-font: exit $rc"
+no_sets || fail "no-schema-no-font: wrote"
+printf '%s' "$out" | grep -q '!!' && fail "no-schema-no-font: warned on a machine with nothing to configure"
 
 # --- 6. gsettings set fails: warn, exit 0 ---------------------------------------
 run_case set-fails SET_FAILS=1
@@ -183,4 +192,4 @@ if [ "$failures" -ne 0 ]; then
     printf '%d failure(s)\n' "$failures" >&2
     exit 1
 fi
-printf 'ok: ptyxis-font (9 scenarios + guard)\n'
+printf 'ok: ptyxis-font (10 scenarios + guard)\n'

@@ -64,3 +64,23 @@
 ## Open Questions
 
 - 無。字號 `13` 已在實機與 Windows Terminal 對齊驗證。
+
+## Post-review amendments (same branch)
+
+Surgical review (correctness + design lenses) changed four things after the first commit:
+
+- **Gate adds `lookPath "ptyxis"`** to both the font externals and the script. Gating on "not WSL" alone
+  also matched headless Linux servers and containers, which would download two zips for nothing, and an
+  external download failure aborts the whole apply. When Ptyxis is installed later the script's render
+  turns from empty to non-empty, so `run_onchange_` runs it then.
+- **Ptyxis schema check runs before the font check**, so a machine with nothing to configure no longer
+  prints a font warning.
+- **The missing-font warning prints the manual commands** instead of "apply again": a plain apply does
+  not re-run an unchanged `run_onchange_` script.
+- **`run_once_install-fonts.sh.tmpl` gets a native-Linux branch** (`else if and (not .isWSL) (lookPath
+  "ptyxis")`) so its skip message stops saying the host terminal owns fonts. The WSL and macOS renders
+  are byte-identical to before (checked by diffing renders), so their `run_once_` hash does not change.
+
+Declined: dropping the no-session-bus branch and the already-configured pre-check as "redundant with the
+read-back". The first gives a precise message instead of "did not stick" and is a stated requirement; the
+second keeps a re-run from rewriting settings the user may have changed since.

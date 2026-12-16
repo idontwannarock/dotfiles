@@ -4,11 +4,15 @@
 TBD - created by archiving change linux-desktop-terminal-fonts. Update Purpose after archive.
 ## Requirements
 ### Requirement: 原生 Linux desktop SHALL 取得兩個 Nerd Font 並重建字型快取
-`.chezmoiexternal.toml` SHALL 在 `.chezmoi.os` 為 `linux` 且 `.isWSL` 為 `false` 時，與 Windows 使用同一組 `cascadiacode-nf-mono` 與 `jetbrains-mono` entry 與同一組 pinned 版本變數。WSL 與 macOS SHALL NOT 產生這兩個 entry。`run_onchange_after_configure-ptyxis-font.sh.tmpl` SHALL 在字型 extract 之後以 `fc-cache -f ~/.local/share/fonts` 重建快取；`fc-cache` 不存在時 SHALL 印 `log_skip` 並繼續。
+`.chezmoiexternal.toml` SHALL 在 `.chezmoi.os` 為 `linux`、`.isWSL` 為 `false`，且 `lookPath "ptyxis"` 有結果時，與 Windows 使用同一組 `cascadiacode-nf-mono` 與 `jetbrains-mono` entry 與同一組 pinned 版本變數。WSL 與 macOS SHALL NOT 產生這兩個 entry。`run_onchange_after_configure-ptyxis-font.sh.tmpl` SHALL 在字型 extract 之後以 `fc-cache -f ~/.local/share/fonts` 重建快取；`fc-cache` 不存在時 SHALL 印 `log_skip` 並繼續。
 
 #### Scenario: 原生 Linux 上取得字型
-- **WHEN** chezmoi apply 在 `.isWSL` 為 `false` 的 Linux 執行
+- **WHEN** chezmoi apply 在 `.isWSL` 為 `false` 且 PATH 上有 `ptyxis` 的 Linux 執行
 - **THEN** `~/.local/share/fonts/cascadiacode-nf-mono` 與 `~/.local/share/fonts/jetbrains-mono` 由 external 提供，且 `fc-list` 列得到 `CaskaydiaCove Nerd Font Mono`
+
+#### Scenario: 沒有 Ptyxis 的 Linux 不下載字型
+- **WHEN** chezmoi apply 在 `.isWSL` 為 `false` 但 PATH 上沒有 `ptyxis` 的 Linux 執行（server、容器）
+- **THEN** `.chezmoiexternal.toml` 渲染結果不含任一字型 entry，不新增任何網路下載，也不新增可使 apply 失敗的相依
 
 #### Scenario: WSL 不取得字型
 - **WHEN** chezmoi apply 在 `.isWSL` 為 `true` 的 Linux 執行
@@ -27,7 +31,7 @@ TBD - created by archiving change linux-desktop-terminal-fonts. Update Purpose a
 
 #### Scenario: 字型不存在時不選它
 - **WHEN** `fc-list` 找不到 `CaskaydiaCove Nerd Font Mono`
-- **THEN** 腳本印 `log_warn`（提示字型目錄尚未就緒、重跑 `chezmoi apply`），SHALL NOT 寫入任何 gsettings key，並 `exit 0`（選到不存在的字型會讓 Ptyxis 退回備用字型）
+- **THEN** 腳本印 `log_warn`（說明字型尚未被 fontconfig 看到，並印出兩行手動 `gsettings` 指令；SHALL NOT 建議「再跑一次 apply」，因為 `run_onchange_` 在內容不變時不會重跑），SHALL NOT 寫入任何 gsettings key，並 `exit 0`（選到不存在的字型會讓 Ptyxis 退回備用字型）
 
 #### Scenario: 沒有 Ptyxis 時略過
 - **WHEN** `gsettings list-schemas` 不含 `org.gnome.Ptyxis`（例如 server 或其他終端機）
@@ -42,7 +46,7 @@ TBD - created by archiving change linux-desktop-terminal-fonts. Update Purpose a
 - **THEN** 腳本 SHALL 自行匯出 `XDG_RUNTIME_DIR` 與 `DBUS_SESSION_BUS_ADDRESS` 後再呼叫 `gsettings`
 
 ### Requirement: 該腳本 SHALL 對其他 OS 零影響且不得使 apply 失敗
-腳本 SHALL 以 `{{- if and (eq .chezmoi.os "linux") (not .isWSL) -}}` 包住整個 body，使其在 WSL、Windows、macOS 渲染為空字串。腳本 SHALL 為 `run_onchange_after_` 前綴，且 SHALL NOT 使用純 `run_`。腳本 SHALL NOT 以任何方式結束 Ptyxis 程序。任一步失敗 SHALL 只印 `log_warn` 並 `exit 0`。
+腳本 SHALL 以 `{{- if and (eq .chezmoi.os "linux") (not .isWSL) (lookPath "ptyxis") -}}` 包住整個 body，使其在 WSL、Windows、macOS，以及沒有 `ptyxis` 的 Linux 渲染為空字串（之後才裝 Ptyxis 時，渲染由空變非空，雜湊改變，腳本自動補跑）。external 與腳本 SHALL 使用同一個條件。腳本 SHALL 為 `run_onchange_after_` 前綴，且 SHALL NOT 使用純 `run_`。腳本 SHALL NOT 以任何方式結束 Ptyxis 程序。任一步失敗 SHALL 只印 `log_warn` 並 `exit 0`。
 
 #### Scenario: 其他 OS 上腳本不存在
 - **WHEN** 在 Windows、WSL 或 macOS 上對本 repo 執行 `chezmoi apply --dry-run --verbose`

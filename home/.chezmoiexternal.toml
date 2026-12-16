@@ -61,8 +61,10 @@
     executable = true
 {{- end }}
 {{- end }}
-{{- if or (eq .chezmoi.os "windows") (and (eq .chezmoi.os "linux") (not .isWSL)) }}
-# Shared by Windows and native Linux desktop (not WSL, not macOS): one pin, one Renovate bump.
+{{- if or (eq .chezmoi.os "windows") (and (eq .chezmoi.os "linux") (not .isWSL) (lookPath "ptyxis")) }}
+# Shared by Windows and native Linux desktop (not WSL, not macOS, and only where a ptyxis
+# binary is on PATH, so servers and containers download nothing): one pin, one Renovate bump.
+# Keep this condition in step with run_onchange_after_configure-ptyxis-font.sh.tmpl.
 # On Linux nothing registers the fonts: fontconfig scans ~/.local/share/fonts, and
 # run_onchange_after_configure-ptyxis-font.sh.tmpl rebuilds its cache and points Ptyxis at them.
 # Nerd Fonts (cascadiacode-nf-mono + jetbrains-mono) -- SOFT-UNMANAGE. These

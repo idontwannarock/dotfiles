@@ -1,7 +1,7 @@
 # Linux desktop 終端機字型（Ptyxis）
 
-只適用**原生 Linux desktop**（`.chezmoi.os` 為 `linux` 且 `.isWSL` 為 `false`）。WSL、Windows、macOS
-不受影響：它們的字型分別由 Windows Terminal、`run_once_register-fonts`、brew cask 負責。
+只適用**原生 Linux desktop**（`.chezmoi.os` 為 `linux`、`.isWSL` 為 `false`，且 PATH 上有 `ptyxis`）。WSL、Windows、macOS，
+以及沒有 Ptyxis 的 Linux server 與容器，不下載字型也不跑腳本：它們的字型分別由 Windows Terminal、`run_once_register-fonts`、brew cask 負責。
 
 驗證環境：Ubuntu 26.04、Ptyxis 50.1、GNOME Wayland，經 RDP 連入，2026-12-16。
 
@@ -46,8 +46,8 @@ Ptyxis 裡面跑。
 沒有 session bus 時 `gsettings` 會退回記憶體 backend：`set` 回報成功但什麼都沒存。所以腳本在寫入後
 用新的 process 讀回比對。
 
-被略過的情況不會自動重試（`run_onchange_` 只在腳本內容改變時重跑）。依警告中的手動指令，在桌面
-終端機執行即可。
+被略過的情況不會因為再跑一次 `chezmoi apply` 而重試（`run_onchange_` 只在腳本內容改變時重跑）。依警告中的
+手動指令，在桌面終端機執行即可。之後才安裝 Ptyxis 的機器例外：腳本渲染由空變非空，下一次 apply 會自動補跑。
 
 ## 手動指令
 
