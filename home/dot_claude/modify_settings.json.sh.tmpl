@@ -74,9 +74,7 @@
 #   輸出，會靜默扭曲 git status / wc -l 的結果）；保留其餘 PreToolUse entries，
 #   陣列清空後連 key 一併 del，不留空殼。
 #
-# model 固定為 claude-sonnet-5-5。若某台機器要壓回 200K，在該 repo 的
-# .claude/settings.local.json 設 env.CLAUDE_CODE_DISABLE_1M_CONTEXT = "1"；
-# 此處 patch 的是各機器的預設值。
+# model 固定為 claude-sonnet-5-5；此處 patch 的是各機器的預設值。
 
 set -euo pipefail
 
