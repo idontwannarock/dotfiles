@@ -43,17 +43,30 @@ if [ "$(uname -s)" = Linux ] && command -v chezmoi >/dev/null 2>&1; then
     mkdir -p "$stub_bin"
     printf '#!/bin/sh\nexit 0\n' >"$stub_bin/ptyxis"
     chmod +x "$stub_bin/ptyxis"
+    # engine <dir prepended to PATH> <isWSL true|false> <template file>
     engine() {
         PATH="$1:$PATH" chezmoi --config "$tmp/no-config.toml" --source "$repo_root/home" execute-template \
-            --override-data "{\"isWSL\":$2}" <"$template"
+            --override-data "{\"isWSL\":$2}" <"$3"
     }
-    native=$(engine "$stub_bin" false 2>&1) || fail "engine: native-Linux render failed: $native"
+    native=$(engine "$stub_bin" false "$template" 2>&1) || fail "engine: native-Linux render failed: $native"
     [ -n "$native" ] || fail "engine: renders empty on native Linux with ptyxis on PATH"
     printf '%s\n' "$native" >"$tmp/engine.sh"
     bash -n "$tmp/engine.sh" || fail "engine: native-Linux render is not valid bash"
-    [ -z "$(engine "$stub_bin" true 2>&1)" ] || fail "engine: renders on WSL (isWSL=true); the guard leaked"
+    [ -z "$(engine "$stub_bin" true "$template" 2>&1)" ] || fail "engine: renders on WSL (isWSL=true); the guard leaked"
     if ! command -v ptyxis >/dev/null 2>&1; then
-        [ -z "$(engine "$tmp/none" false 2>&1)" ] || fail "engine: renders without a ptyxis binary on PATH"
+        [ -z "$(engine "$tmp/none" false "$template" 2>&1)" ] || fail "engine: renders without a ptyxis binary on PATH"
+    fi
+
+    # The font externals carry the same gate as the script; nothing else keeps the two in step.
+    externals="$repo_root/home/.chezmoiexternal.toml"
+    font_entry='.local/share/fonts/cascadiacode-nf-mono'
+    engine "$stub_bin" false "$externals" 2>&1 | grep -qF "$font_entry" \
+        || fail "externals: no font entry on native Linux with ptyxis on PATH"
+    ! engine "$stub_bin" true "$externals" 2>&1 | grep -qF "$font_entry" \
+        || fail "externals: font entry rendered on WSL (isWSL=true)"
+    if ! command -v ptyxis >/dev/null 2>&1; then
+        ! engine "$tmp/none" false "$externals" 2>&1 | grep -qF "$font_entry" \
+            || fail "externals: font entry rendered without a ptyxis binary on PATH"
     fi
 else
     printf 'skip: engine render (needs Linux and chezmoi)\n'

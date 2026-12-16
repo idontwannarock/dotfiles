@@ -38,8 +38,8 @@ Ptyxis 裡面跑。
 
 | 情況 | 行為 |
 |------|------|
-| 沒有 `org.gnome.Ptyxis` schema | 略過（其他終端機、無桌面的機器） |
-| fontconfig 找不到 `CaskaydiaCove Nerd Font Mono` | 警告，不設定 Ptyxis（避免選到不存在的字型） |
+| `gsettings` 不存在，或沒有 `org.gnome.Ptyxis` schema | 略過，不警告。PATH 上沒有 `ptyxis` 的機器（server、容器）在渲染階段就被擋掉，腳本根本不會跑；到這裡的是有 `ptyxis` 卻沒有 schema 的少見情況 |
+| fontconfig 找不到 `CaskaydiaCove Nerd Font Mono` | 警告並印出手動指令，不設定 Ptyxis（避免選到不存在的字型） |
 | 沒有使用者 session bus（例如純 ssh、無桌面登入） | 警告並印出兩行手動指令，**不呼叫** `gsettings set` |
 | `gsettings set` 失敗，或寫入後讀回不符 | 警告並印出手動指令 |
 
@@ -62,4 +62,4 @@ gsettings reset org.gnome.Ptyxis use-system-font
 ## 測試
 
 `tests/ptyxis-font.test.sh` 以 stub 的 `fc-cache`、`fc-list`、`gsettings`、`pgrep`、`pkill` 驅動渲染後的
-腳本，涵蓋上表每種失敗路徑，並斷言腳本第一行的條件（防止誤放寬到 WSL）。
+腳本，涵蓋上表每種失敗路徑，並斷言腳本第一行的條件（防止誤放寬到 WSL）。在 Linux 且有 chezmoi 的機器上，另以真的 chezmoi engine 渲染腳本與 `.chezmoiexternal.toml`：原生 Linux 且 PATH 上有 `ptyxis` 才有輸出，`isWSL` 為 `true` 或沒有 `ptyxis` 時為空。CI 的 Render templates 不涵蓋這一段，因為 GitHub runner 沒有 `ptyxis`。

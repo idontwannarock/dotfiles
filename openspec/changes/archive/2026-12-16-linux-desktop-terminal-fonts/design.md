@@ -26,12 +26,12 @@
 ## Decisions
 
 1. **重用 external，不新增下載。** 把兩個字型 entry 連同 `# renovate:` 註記與版本變數，搬到
-   獨立區塊 `{{- if or (eq .chezmoi.os "windows") (and (eq .chezmoi.os "linux") (not .isWSL)) }}`。
+   獨立區塊 `{{- if or (eq .chezmoi.os "windows") (and (eq .chezmoi.os "linux") (not .isWSL)) }}`。（已被檔尾 Post-review amendments 取代：多了 `(lookPath "ptyxis")`）
    替代方案：在 shell script 內 `curl` 下載。否決：版本會與 Renovate 管理的 pin 分叉。
 2. **新增腳本，不改 `run_once_install-fonts.sh.tmpl`。** 新檔
    `run_onchange_after_configure-ptyxis-font.sh.tmpl`，body 以
    `{{- if and (eq .chezmoi.os "linux") (not .isWSL) -}}` 包住。其他 OS 渲染為空字串，chezmoi 不會
-   執行（與 `run_onchange_install-herdr-skill.sh.tmpl` 同機制）。`after_` 保證 external 先 extract。
+   執行（與 `run_onchange_install-herdr-skill.sh.tmpl` 同機制）。`after_` 保證 external 先 extract。（條件已被檔尾 Post-review amendments 改為多加 `(lookPath "ptyxis")`）
    不用純 `run_`：純 `run_` 會讓 `chezmoi verify` 一直是紅的（已知）。
 3. **兩個 gsettings key 一起設。** `use-system-font` 預設 `true`，只設 `font-name` 無效；實機因
    `use-system-font` 已是 `false` 而掩蓋了這點。
@@ -84,3 +84,9 @@ Surgical review (correctness + design lenses) changed four things after the firs
 Declined: dropping the no-session-bus branch and the already-configured pre-check as "redundant with the
 read-back". The first gives a precise message instead of "did not stick" and is a stated requirement; the
 second keeps a re-run from rewriting settings the user may have changed since.
+
+Second review round (on the fix commits) added externals-gate assertions to the test and corrected the doc
+table. Declined: removing the native-Linux branch in `run_once_install-fonts.sh.tmpl` for a neutral message in
+the shared `else`. The neutral message would change the WSL render, and with it the WSL `run_once_` hash;
+keeping WSL and macOS byte-identical is the stronger property. Cost accepted: one more copy of the gate, and a
+one-time harmless re-run of a log-only script on native Linux.
