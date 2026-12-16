@@ -61,6 +61,38 @@
     executable = true
 {{- end }}
 {{- end }}
+{{- if or (eq .chezmoi.os "windows") (and (eq .chezmoi.os "linux") (not .isWSL)) }}
+# Shared by Windows and native Linux desktop (not WSL, not macOS): one pin, one Renovate bump.
+# On Linux nothing registers the fonts: fontconfig scans ~/.local/share/fonts, and
+# run_onchange_after_configure-ptyxis-font.sh.tmpl rebuilds its cache and points Ptyxis at them.
+# Nerd Fonts (cascadiacode-nf-mono + jetbrains-mono) -- SOFT-UNMANAGE. These
+# externals fetch the upstream zips; run_once_register-fonts.ps1.tmpl replicates
+# scoop's per-user font install (copy .ttf to %LOCALAPPDATA%\...\Fonts + set the
+# AppContainer ACL + register HKCU Fonts). We do NOT scoop-uninstall the fonts:
+# scoop's font install COPIES the .ttf, so its uninstaller would delete the real
+# installed fonts (cf. clink/dark/vimtutor soft-unmanage precedent).
+#
+# Cascadia ships its .ttf at the zip root in three widths (NerdFont /
+# NerdFontMono / NerdFontPropo); `include` keeps only the Mono variants this
+# repo registers. JetBrains ships .ttf under fonts/ttf/ (fonts/variable/ holds 2
+# more that scoop's `extract_dir: fonts/ttf` excludes), so include +
+# stripComponents = 2 keeps only fonts/ttf/*.ttf, flattened into the dest dir.
+# renovate: datasource=github-releases depName=ryanoasis/nerd-fonts
+{{- $cascadiaNfVersion    := "3.5.1" }}
+# renovate: datasource=github-releases depName=JetBrains/JetBrainsMono
+{{- $jetbrainsMonoVersion := "2.304" }}
+
+[".local/share/fonts/cascadiacode-nf-mono"]
+    type = "archive"
+    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ $cascadiaNfVersion }}/CascadiaCode.zip"
+    include = ["*NerdFontMono-*.ttf"]
+
+[".local/share/fonts/jetbrains-mono"]
+    type = "archive"
+    url = "https://github.com/JetBrains/JetBrainsMono/releases/download/v{{ $jetbrainsMonoVersion }}/JetBrainsMono-{{ $jetbrainsMonoVersion }}.zip"
+    include = ["fonts/ttf/**"]
+    stripComponents = 2
+{{- end }}
 {{- if eq .chezmoi.os "windows" }}
 # renovate: datasource=github-releases depName=zellij-org/zellij
 {{- $zellijVersion   := "0.46.1" }}
@@ -345,32 +377,4 @@
 [".local/share/7zip/7zip-x64.msi"]
     type = "file"
     url = "https://github.com/ip7z/7zip/releases/download/{{ $sevenZipVersion }}/7z{{ $sevenZipAsset }}-x64.msi"
-
-# Nerd Fonts (cascadiacode-nf-mono + jetbrains-mono) -- SOFT-UNMANAGE. These
-# externals fetch the upstream zips; run_once_register-fonts.ps1.tmpl replicates
-# scoop's per-user font install (copy .ttf to %LOCALAPPDATA%\...\Fonts + set the
-# AppContainer ACL + register HKCU Fonts). We do NOT scoop-uninstall the fonts:
-# scoop's font install COPIES the .ttf, so its uninstaller would delete the real
-# installed fonts (cf. clink/dark/vimtutor soft-unmanage precedent).
-#
-# Cascadia ships its .ttf at the zip root in three widths (NerdFont /
-# NerdFontMono / NerdFontPropo); `include` keeps only the Mono variants this
-# repo registers. JetBrains ships .ttf under fonts/ttf/ (fonts/variable/ holds 2
-# more that scoop's `extract_dir: fonts/ttf` excludes), so include +
-# stripComponents = 2 keeps only fonts/ttf/*.ttf, flattened into the dest dir.
-# renovate: datasource=github-releases depName=ryanoasis/nerd-fonts
-{{- $cascadiaNfVersion    := "3.5.1" }}
-# renovate: datasource=github-releases depName=JetBrains/JetBrainsMono
-{{- $jetbrainsMonoVersion := "2.304" }}
-
-[".local/share/fonts/cascadiacode-nf-mono"]
-    type = "archive"
-    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ $cascadiaNfVersion }}/CascadiaCode.zip"
-    include = ["*NerdFontMono-*.ttf"]
-
-[".local/share/fonts/jetbrains-mono"]
-    type = "archive"
-    url = "https://github.com/JetBrains/JetBrainsMono/releases/download/v{{ $jetbrainsMonoVersion }}/JetBrainsMono-{{ $jetbrainsMonoVersion }}.zip"
-    include = ["fonts/ttf/**"]
-    stripComponents = 2
 {{- end }}

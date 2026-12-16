@@ -313,7 +313,7 @@ Windows 端只裝 twg：其他舊有套件現在不是來自 external、就是�
 | CaskaydiaCove Nerd Font Mono | Terminal 字型 |
 | JetBrains Mono | 程式字型 |
 
-來源依平台不同：macOS 走 brew cask；Windows 由 external 下載、`run_once_register-fonts` 註冊；Linux/WSL 的字型由主機端終端機負責，不在此管理。
+來源依平台不同：macOS 走 brew cask；Windows 由 external 下載、`run_once_register-fonts` 註冊；原生 Linux desktop 由同一組 external 下載，再由 `run_onchange_after_configure-ptyxis-font` 重建快取並設定 Ptyxis（見 [Linux desktop 終端機字型](docs/linux-terminal-font.md)）；WSL 的字型由主機端終端機負責，不在此管理。
 
 ### 不納入 chezmoi（手動管理）
 
@@ -403,6 +403,7 @@ dotfiles/
 | [Windows SSH 與 junction](docs/windows-ssh-junction.md) | SSH session 走不進 junction 的根因，工具選型的第一道篩子 |
 | [Starship](docs/starship.md) | Starship prompt 設定 |
 | [終端機剪貼簿快捷鍵](docs/terminal-clipboard.md) | Windows Terminal 與 Ghostex 的複製貼上設定、實測結果與回復方式 |
+| [Linux desktop 終端機字型](docs/linux-terminal-font.md) | 原生 Linux 的 Nerd Font 與 Ptyxis 設定、重啟 Ptyxis 的步驟、失敗路徑 |
 | [User Scripts](docs/user-scripts.md) | 手動執行與 hook 呼叫的輔助腳本（scoop 更新、pwsh 換裝、SDKMAN 更新、影片存檔轉逐字稿、`.env` 備份還原、跨模型 review 用的 agent 多工器 adapter） |
 | [Vim](docs/vim.md) | Vim / IdeaVim 設定與快捷鍵 |
 | [開機後在背景啟動 WSL](docs/wsl-background-start.md) | 排程工作怎麼設，Ghostex 才連得到 WSL（不由 chezmoi 管理） |

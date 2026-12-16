@@ -1,0 +1,112 @@
+{{- if and (eq .chezmoi.os "linux") (not .isWSL) -}}
+#!/usr/bin/env bash
+# chezmoi run_onchange_after_ script -- native Linux desktop: Nerd Font cache + Ptyxis font
+#
+# Renders to an empty string on WSL, Windows and macOS, so chezmoi never runs it there
+# (same mechanism as run_onchange_install-herdr-skill.sh.tmpl). Do not widen the guard
+# above without rendering the result on every OS first.
+#
+# Order: after_ so .chezmoiexternal.toml has already extracted the fonts into
+# ~/.local/share/fonts. run_onchange_ so it re-runs when this file changes -- which is
+# why the font string below is a literal and not read from elsewhere. Not a plain run_:
+# those keep `chezmoi verify` red.
+#
+# Every failure path is `log_warn` + `exit 0`. A cosmetic terminal setting must never
+# stop an apply: chezmoi has no skip-on-error, so one failing script would leave every
+# later target undeployed. This script also never kills Ptyxis: the apply may be
+# running inside it, and ending that process ends the apply and the user's session.
+#
+# Both gsettings keys are set on purpose. use-system-font defaults to true, and while
+# it is true font-name is ignored -- setting font-name alone looks fine on a machine
+# where someone already flipped use-system-font and silently does nothing elsewhere.
+#
+# font-name: CaskaydiaCove Nerd Font Mono 13
+
+set -euo pipefail
+
+{{ template "scripts/log.sh" }}
+
+FONT_FAMILY="CaskaydiaCove Nerd Font Mono"
+FONT_NAME="CaskaydiaCove Nerd Font Mono 13"
+SCHEMA="org.gnome.Ptyxis"
+
+log_begin "Ptyxis font"
+
+manual_steps() {
+    log_warn "set it by hand from a desktop terminal:"
+    log_warn "  gsettings set $SCHEMA use-system-font false"
+    log_warn "  gsettings set $SCHEMA font-name '$FONT_NAME'"
+}
+
+log_section "rebuild the fontconfig cache: apps started later cannot see new .ttf files until it is rebuilt"
+if ! command -v fc-cache &>/dev/null; then
+    log_skip "[fc-cache] not installed"
+elif fc-cache -f "$HOME/.local/share/fonts" &>/dev/null; then
+    log_step "[fc-cache] rebuilt for ~/.local/share/fonts"
+else
+    log_warn "[fc-cache] failed; fonts may not be visible until you run: fc-cache -f"
+fi
+
+log_section "check the font is installed: selecting a missing font makes Ptyxis fall back to another one"
+if ! command -v fc-list &>/dev/null || [ -z "$(fc-list "$FONT_FAMILY" family 2>/dev/null)" ]; then
+    log_warn "[font] $FONT_FAMILY not found by fontconfig; leaving Ptyxis alone"
+    log_warn "[font] run 'chezmoi apply' again once ~/.local/share/fonts/cascadiacode-nf-mono exists"
+    exit 0
+fi
+
+log_section "check Ptyxis is installed: other terminals and headless boxes have nothing to configure"
+if ! command -v gsettings &>/dev/null; then
+    log_skip "[ptyxis] gsettings not installed"
+    exit 0
+fi
+schemas="$(gsettings list-schemas 2>/dev/null || true)"
+if ! grep -qx "$SCHEMA" <<<"$schemas"; then
+    log_skip "[ptyxis] schema $SCHEMA not installed"
+    exit 0
+fi
+
+log_section "find the user session bus: without one gsettings falls back to a memory backend and 'succeeds' without saving"
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    if [ -e "$runtime_dir/bus" ]; then
+        export XDG_RUNTIME_DIR="$runtime_dir"
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime_dir/bus"
+        log_skip "[dbus] using $runtime_dir/bus"
+    else
+        log_warn "[dbus] no user session bus (apply is not running inside a desktop login); nothing was written"
+        manual_steps
+        exit 0
+    fi
+fi
+
+log_section "set both keys: font-name is ignored while use-system-font is true"
+want_system="false"
+want_font="'$FONT_NAME'"
+have_system="$(gsettings get "$SCHEMA" use-system-font 2>/dev/null || true)"
+have_font="$(gsettings get "$SCHEMA" font-name 2>/dev/null || true)"
+if [ "$have_system" = "$want_system" ] && [ "$have_font" = "$want_font" ]; then
+    log_skip "[ptyxis] already using $FONT_NAME"
+    exit 0
+fi
+
+if ! gsettings set "$SCHEMA" use-system-font false || ! gsettings set "$SCHEMA" font-name "$FONT_NAME"; then
+    log_warn "[ptyxis] gsettings set failed"
+    manual_steps
+    exit 0
+fi
+
+# Read back in fresh processes: a memory backend answers 'set' fine and then forgets.
+have_system="$(gsettings get "$SCHEMA" use-system-font 2>/dev/null || true)"
+have_font="$(gsettings get "$SCHEMA" font-name 2>/dev/null || true)"
+if [ "$have_system" != "$want_system" ] || [ "$have_font" != "$want_font" ]; then
+    log_warn "[ptyxis] read back use-system-font=$have_system font-name=$have_font; the setting did not stick"
+    manual_steps
+    exit 0
+fi
+log_step "[ptyxis] font set to $FONT_NAME"
+
+if command -v pgrep &>/dev/null && pgrep -x ptyxis &>/dev/null; then
+    log_warn "[ptyxis] is running: if it started before these fonts were installed it keeps its old font list until it restarts"
+    log_warn "[ptyxis] quit it yourself: 'pkill -x ptyxis' closes every terminal, including this one if you run it here"
+fi
+{{ end -}}
