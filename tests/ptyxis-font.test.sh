@@ -68,6 +68,11 @@ if [ "$(uname -s)" = Linux ] && command -v chezmoi >/dev/null 2>&1; then
         ! engine "$tmp/none" false "$externals" 2>&1 | grep -qF "$font_entry" \
             || fail "externals: font entry rendered without a ptyxis binary on PATH"
     fi
+    # validate-externals renders this file with no chezmoi.toml, so no isWSL key exists.
+    # A bare `.isWSL` there fails the render ("map has no entry for key"); CI caught it once.
+    PATH="$stub_bin:$PATH" chezmoi --config "$tmp/no-config.toml" --source "$repo_root/home" \
+        execute-template <"$externals" >/dev/null 2>"$tmp/nodata.err" \
+        || fail "externals: does not render without chezmoi data: $(cat "$tmp/nodata.err")"
 else
     printf 'skip: engine render (needs Linux and chezmoi)\n'
 fi
