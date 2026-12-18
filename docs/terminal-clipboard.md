@@ -45,6 +45,23 @@ terminal_paste = super+shift+v, shift+insert
 `super` is Ctrl on Windows. Rex reloads `config.ini` without a restart. Add a
 chezmoi `modify_` script only after Rex's new settings format is stable.
 
+Orca's terminal is also set by hand, in Settings → Terminal. Chezmoi does not
+manage it. Orca keeps the values in
+`%APPDATA%\orca\profiles\local-default\profile-state.db`. Match Rex with:
+
+```text
+Font family: CaskaydiaCove Nerd Font Mono
+Font size:   18
+```
+
+Orca's font size is in px and Rex's is in pt. Orca `17` drew cells about 9%
+narrower than Rex `13`. Orca `18` matched Rex's line width within 1% in
+screenshots. Orca takes whole sizes only
+([#49215](https://github.com/stablyai/orca/issues/49215)).
+
+Orca has no fallback font field. Chinese text uses the font that Chromium picks.
+Strokes stay thinner than Rex's because the two apps draw text differently.
+
 Before applying on another machine, back up Windows Terminal's `settings.json`.
 Test a URL and multiline text without submitting the prompt. Paste a
 non-sensitive image and ask the CLI to describe a distinctive marker without
