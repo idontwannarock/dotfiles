@@ -146,7 +146,7 @@
 # renovate: datasource=github-releases depName=yt-dlp/yt-dlp versioning=loose
 {{- $ytdlpVersion        := "2026.11.23" }}
 # renovate: datasource=github-releases depName=gohugoio/hugo
-{{- $hugoVersion         := "0.172.1" }}
+{{- $hugoVersion         := "0.172.3" }}
 # renovate: datasource=github-releases depName=nxtrace/NTrace-V1
 {{- $nexttraceVersion    := "1.7.7" }}
 # renovate: datasource=github-releases depName=golangci/golangci-lint
