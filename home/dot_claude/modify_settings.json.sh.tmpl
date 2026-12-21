@@ -6,12 +6,13 @@
 # 等會被 Claude Code runtime 寫入的部分。
 #
 # 同步的欄位：
-# - model = claude-sonnet-5-5：主 session 與改程式用 Sonnet（2026-11-10 由 Opus 改）。
-# - advisorModel = opus：遇到難的決定時，Sonnet 去問 Opus。advisor 每次讀整段對話，
-#   不走快取，對話越長越貴。文件：https://code.claude.com/docs/en/advisor
+# - model = claude-opus-5-5：主 session 與改程式用 Opus（2026-12-21 由 Sonnet 改回）。
+# - advisorModel = fable：遇到難的決定時，Opus 去問 Fable。advisor 每次讀整段對話，
+#   不走快取，對話越長越貴。官方已宣布 advisor 於 2027-01-05 關閉，建議改用單一強模型
+#   （/model）。關閉後這行可刪。文件：https://code.claude.com/docs/en/advisor
 # - env.CLAUDE_CODE_SUBAGENT_MODEL = haiku：沒指定模型的 subagent（general-purpose）
 #   用 Haiku。刻意不設 CLAUDE_CODE_SUBAGENT_MODEL_FORCE：FORCE 會連 Plan、reviewer
-#   等需要推理的 agent 也壓成 Haiku。代價是內建 Explore 仍跟主模型（Sonnet）。
+#   等需要推理的 agent 也壓成 Haiku。代價是內建 Explore 仍跟主模型（Opus）。
 # - UI 降噪九項（2026-09-22）：spinnerTipsEnabled / promptSuggestionEnabled /
 #   awaySummaryEnabled / enableArtifact / verbose / prefersReducedMotion = true /
 #   preferredNotifChannel = "notifications_disabled"，目的是降噪與省渲染成本。
@@ -74,7 +75,7 @@
 #   輸出，會靜默扭曲 git status / wc -l 的結果）；保留其餘 PreToolUse entries，
 #   陣列清空後連 key 一併 del，不留空殼。
 #
-# model 固定為 claude-sonnet-5-5；此處 patch 的是各機器的預設值。
+# model 固定為 claude-opus-5-5；此處 patch 的是各機器的預設值。
 
 set -euo pipefail
 
@@ -97,8 +98,8 @@ echo "$input" | jq \
   --arg git_bash '{{ $gitBash }}' \
 {{- end }}
   '
-    .model = "claude-sonnet-5-5"
-    | .advisorModel = "opus"
+    .model = "claude-opus-5-5"
+    | .advisorModel = "fable"
     | .effortLevel = "high"
     | .outputStyle = "ELI5"
     | .autoUpdatesChannel = "latest"
