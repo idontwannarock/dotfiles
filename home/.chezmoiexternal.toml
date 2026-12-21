@@ -144,7 +144,7 @@
 # renovate: datasource=github-releases depName=int128/kubelogin
 {{- $kubeloginVersion    := "1.36.5" }}
 # renovate: datasource=github-releases depName=yt-dlp/yt-dlp versioning=loose
-{{- $ytdlpVersion        := "2026.11.23" }}
+{{- $ytdlpVersion        := "2026.12.12" }}
 # renovate: datasource=github-releases depName=gohugoio/hugo
 {{- $hugoVersion         := "0.172.1" }}
 # renovate: datasource=github-releases depName=nxtrace/NTrace-V1
