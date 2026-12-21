@@ -47,7 +47,7 @@
 # then never again, and the shared starship.toml outran it (pwsh_indicator).
 # macOS stays on brew.
 # renovate: datasource=github-releases depName=starship/starship
-{{- $starshipVersion := "1.27.0" }}
+{{- $starshipVersion := "1.28.0" }}
 {{- if eq .chezmoi.os "linux" }}
 {{- $starshipArch := get (dict "amd64" "x86_64" "arm64" "aarch64") .chezmoi.arch }}
 {{- if $starshipArch }}
